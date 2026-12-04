@@ -63,26 +63,31 @@ test('Startliste: eindeutige IDs, jede Karte vollständig', () => {
   }
 });
 
-test('Startliste: je 100 Wörter für A1 bis B2, jedes Thema gut gefüllt', () => {
-  for (const level of ['A1', 'A2', 'B1', 'B2']) {
-    assert.equal(STARTER_CARDS.filter((c) => c.level === level).length, 100, level);
+test('Startliste: Wörter je Niveau, jedes Thema gut gefüllt', () => {
+  const expected = { A1: 500, A2: 100, B1: 100, B2: 100 };
+  for (const [level, count] of Object.entries(expected)) {
+    assert.equal(STARTER_CARDS.filter((c) => c.level === level).length, count, level);
   }
   const topicIds = new Set(TOPICS.map((t) => t.id));
   for (const c of STARTER_CARDS) assert.ok(topicIds.has(c.topics[0]), `unbekanntes Thema: ${c.id}`);
   for (const topic of TOPICS) {
     assert.ok(STARTER_CARDS.filter((c) => c.topics.includes(topic.id)).length >= 20, topic.id);
   }
-  // A1-Themen: 20 Wörter in A1, je 10 in A2, B1 und B2
-  for (const id of ['alltag', 'essen', 'urlaub', 'studium', 'sport']) {
-    assert.equal(STARTER_CARDS.filter((c) => c.topics.includes(id) && c.level === 'A1').length, 20, id);
+  // Jedes Thema hat auf A1 mindestens 20 Wörter
+  for (const topic of TOPICS) {
+    assert.ok(STARTER_CARDS.filter((c) => c.topics.includes(topic.id) && c.level === 'A1').length >= 20, topic.id);
   }
 });
 
 test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
-  assert.equal(starterCardsSince(1).length, 340);
-  assert.equal(starterCardsSince(2).length, 300);
-  assert.equal(starterCardsSince(3).length, 100);
+  assert.equal(starterCardsSince(1).length, 740);
+  assert.equal(starterCardsSince(2).length, 700);
+  assert.equal(starterCardsSince(3).length, 500);
+  assert.equal(starterCardsSince(4).length, 400);
+  assert.equal(STARTER_CARDS[400].id, 'es-start-401');
+  assert.equal(STARTER_CARDS[400].level, 'A1');
+  assert.equal(STARTER_CARDS[799].id, 'es-start-800');
   assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
   assert.equal(STARTER_CARDS[100].id, 'es-start-101');
   assert.equal(STARTER_CARDS[100].level, 'A2');
