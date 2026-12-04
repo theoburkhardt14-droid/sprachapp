@@ -1,0 +1,52 @@
+# Sprachapp
+
+Eine ruhige Lern-App für Spanisch mit Karteikasten-Prinzip. Sie hat keine Werbung, kein Abo, keine Limits und keine Ranglisten.
+Sie läuft im Browser, funktioniert offline und speichert alles nur auf deinem Gerät.
+
+## Starten (Windows)
+
+1. PowerShell im Ordner `Sprachapp` öffnen.
+2. Den Server starten:
+   ```powershell
+   python -m http.server 8000
+   ```
+3. Im Browser (Edge oder Chrome) **http://localhost:8000** öffnen.
+4. Beenden: im PowerShell-Fenster `Strg + C` drücken.
+
+> Warum ein Server? Browser erlauben Offline-Modus und Datenbank nur für Seiten von einem Server, nicht für doppelt angeklickte Dateien.
+
+## Testen
+
+```powershell
+npm test
+```
+
+Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung. Am Ende sollte `fail 0` stehen.
+
+## So funktioniert das Lernen
+
+- Jede Karte liegt in **Phase 1 bis 6**. Eine richtige Antwort schiebt sie eine Phase weiter, eine falsche zurück in Phase 1.
+- Eine Karte in Phase *n* kommt nach diesem Abstand wieder: **1, 3, 7, 21, 60, 180 Tage**. Die Werte lassen sich in den Einstellungen ändern.
+- Wer Phase 6 besteht, hat das Wort **gelernt**. Es kommt dann nicht mehr automatisch und fällt auch nie zurück in Phase 1.
+- Neue Wörter kommen in kleinen Portionen, Standard sind 8 pro Runde. Fällige Wörter kommen immer zuerst.
+- Die App akzeptiert auch: andere Groß- und Kleinschreibung, fehlende Akzente (mit Hinweis), mehrere richtige Übersetzungen, weggelassene Teile in Klammern wie „(el) café“ und kleine Tippfehler (abschaltbar).
+- Hat die App dich zu Unrecht als falsch gewertet, tippe auf **„Ich hatte recht“**.
+
+## Aufs iPhone (später)
+
+Das iPhone braucht für eine PWA eine HTTPS-Adresse. Geplant ist **GitHub Pages**, das ist kostenlos. Danach öffnest du die Seite in Safari und wählst **Teilen → Zum Home-Bildschirm**.
+Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und zu eine Sicherung (Einstellungen → Sicherung).
+
+## Ordner
+
+| Pfad | Inhalt |
+|---|---|
+| `index.html`, `css/style.css` | Seite und Design |
+| `js/srs.js` | Phasen-Logik (Karteikasten) |
+| `js/answer-check.js` | Antwortprüfung und Tippfehler-Toleranz |
+| `js/session.js` | Lernrunde zusammenstellen |
+| `js/db.js`, `js/backup.js` | Speicher im Browser, Export und Import |
+| `js/views/` | Bildschirme: Lernen, Karten, Einstellungen |
+| `data/starter-es.js` | selbst geschriebene Startliste (60 Wörter, A1) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
+| `tests/` | automatische Tests |

@@ -1,0 +1,32 @@
+# Sprachapp – Regeln für Claude
+
+## Über den Nutzer
+- Student (Digital Business Management), Grundkenntnisse in Python, erste eigene App.
+- Jeden Schritt kurz und verständlich auf Deutsch erklären. Unnötige Komplexität vermeiden.
+- **Vor größeren Entscheidungen nachfragen** (neue Bibliothek, Änderung am Datenmodell, Veröffentlichung, neue Etappe).
+
+## Ziel der App
+Ernsthafte, ruhige Alternative zu Duolingo mit Fokus auf Vokabeln und Grammatik. Zielsprache ist zuerst **Spanisch**, die Oberfläche ist Deutsch.
+Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Druck und Beschämung bei verpassten Tagen.
+
+## Technik (siehe README)
+- Reines HTML, CSS und JavaScript (ES-Module), **kein Framework, kein Build-Schritt, keine Abhängigkeiten**.
+- PWA (Manifest und `sw.js`), offline lauffähig, Daten nur lokal in IndexedDB, Export und Import als JSON.
+- Tests: `npm test` (eingebauter Test-Runner von Node). Die Logik in `js/srs.js`, `js/answer-check.js` und `js/session.js` bleibt **rein**, also ohne DOM und ohne Datenbank, damit sie testbar bleibt.
+- Neue Bibliotheken nur nach Rückfrage. Keine Tracker.
+- Datenmodell sprachunabhängig halten (`targetLang` und `baseLang` am Deck). Bei Schemaänderungen `DB_VERSION` in `js/db.js` erhöhen und eine Migration schreiben.
+- Nach Änderungen an gecachten Dateien `CACHE_VERSION` in `sw.js` erhöhen.
+
+## Wiederholungslogik (Karteikasten mit 6 Phasen)
+- Standard-Abstände: 1, 3, 7, 21, 60 und 180 Tage, in den Einstellungen änderbar.
+- Richtig: eine Phase weiter. Falsch: zurück in Phase 1. Wer Phase 6 besteht, hat die Karte **gelernt**.
+- Eine gelernte Karte darf nie versehentlich zurück in Phase 1 fallen.
+- Jede Änderung an dieser Logik braucht Tests.
+- Kein Name, kein Logo, kein Design und keine Inhalte von phase6 übernehmen.
+
+## Vorgehen
+- In kleinen Etappen bauen. Nach jeder Etappe muss die App lauffähig sein. Dazu gehören eine Start- und Testanleitung, ein Git-Commit mit klarer Nachricht und eine Erklärung in 3 bis 5 Sätzen, was neu ist und was man ausprobieren soll.
+- Einfach vor clever: kleine, lesbare Dateien.
+- Barrierearm und gut auf dem Handy bedienbar: große Tippflächen, Labels und Tastaturbedienung.
+- Wortlisten selbst schreiben. Fremde Listen nur nach Rückfrage und Lizenzprüfung.
+- Bewusst **später** und jetzt nicht zu bauen: Sprachtausch, KI-Gesprächspartner, Kalender-Anbindung, anpassbarer Charakter.

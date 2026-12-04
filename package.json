@@ -1,0 +1,11 @@
+{
+  "name": "sprachapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ruhige Vokabel- und Grammatik-App als PWA",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python -m http.server 8000"
+  }
+}

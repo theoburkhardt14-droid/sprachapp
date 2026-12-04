@@ -1,0 +1,65 @@
+// Service Worker: speichert die App-Dateien, damit sie offline funktioniert.
+//
+// Mit Internet holt er immer die neuesten Dateien und legt eine Kopie ab.
+// Ohne Internet liefert er die Kopie aus.
+// Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
+
+const CACHE_VERSION = 'sprachapp-v1';
+
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/style.css',
+  './js/app.js',
+  './js/ui.js',
+  './js/db.js',
+  './js/srs.js',
+  './js/answer-check.js',
+  './js/session.js',
+  './js/backup.js',
+  './js/views/learn.js',
+  './js/views/cards.js',
+  './js/views/settings.js',
+  './data/starter-es.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(FILES)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  // Alte Versionen aufräumen
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key)))
+    )
+  );
+  self.clients.claim();
+});
+
+// Zuerst aus dem Netz (dann ist alles aktuell), ohne Netz aus dem Speicher.
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (request.mode === 'navigate') return caches.match('./index.html');
+        return Response.error();
+      })
+  );
+});

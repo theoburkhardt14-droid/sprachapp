@@ -1,0 +1,76 @@
+// Sicherung: alle Daten als JSON-Datei exportieren und wieder importieren.
+
+import { getAll, loadSettings, replaceAll, cleanSettings } from './db.js';
+
+export const BACKUP_FORMAT = 'sprachapp-backup';
+export const BACKUP_VERSION = 1;
+
+export async function createBackup(now = new Date()) {
+  const [decks, cards, progress, settings] = await Promise.all([
+    getAll('decks'),
+    getAll('cards'),
+    getAll('progress'),
+    loadSettings(),
+  ]);
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    decks,
+    cards,
+    progress,
+    settings,
+  };
+}
+
+// Lädt die Sicherung als Datei herunter.
+export async function downloadBackup() {
+  const backup = await createBackup();
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sprachapp-backup-${backup.exportedAt.slice(0, 10)}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Prüft eine Sicherung. Gibt die bereinigten Daten zurück oder wirft einen verständlichen Fehler.
+export function validateBackup(data) {
+  if (!data || data.format !== BACKUP_FORMAT) {
+    throw new Error('Das ist keine Sicherung dieser App.');
+  }
+  if (data.version > BACKUP_VERSION) {
+    throw new Error('Diese Sicherung stammt aus einer neueren Version der App.');
+  }
+  for (const key of ['decks', 'cards', 'progress']) {
+    if (!Array.isArray(data[key])) throw new Error(`In der Sicherung fehlt „${key}“.`);
+  }
+  if (!data.cards.every((c) => c && typeof c.id === 'string' && typeof c.term === 'string')) {
+    throw new Error('Die Sicherung enthält fehlerhafte Karten.');
+  }
+  const okDirection = (d) => d === 'toBase' || d === 'toTarget';
+  if (!data.progress.every((p) => p && typeof p.cardId === 'string' && okDirection(p.direction))) {
+    throw new Error('Die Sicherung enthält fehlerhaften Lernstand.');
+  }
+  return {
+    decks: data.decks,
+    cards: data.cards,
+    progress: data.progress,
+    settings: cleanSettings(data.settings),
+  };
+}
+
+export async function importBackupText(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Die Datei ist kein gültiges JSON.');
+  }
+  const clean = validateBackup(data);
+  await replaceAll(clean);
+  return { cards: clean.cards.length, progress: clean.progress.length };
+}

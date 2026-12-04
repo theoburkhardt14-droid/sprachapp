@@ -1,0 +1,152 @@
+// Lernrunde zusammenstellen.
+//
+// Eine Runde ist eine Liste von Fragen ("items"):
+//   { cardId, direction, kind, mode }
+//   direction: 'toBase' (Spanisch → Deutsch) oder 'toTarget' (Deutsch → Spanisch)
+//   kind:      'due' (fällig), 'new' (neu), 'retry' (nach Fehler nochmal), 'practice' (freiwillig)
+//   mode:      'normal' oder 'cloze' (Lückentext)
+//
+// Auch diese Datei ist "rein": Der Zufall wird als Funktion übergeben,
+// damit die Tests immer dasselbe Ergebnis bekommen.
+
+import { isDue } from './srs.js';
+
+export function activeDirections(setting) {
+  if (setting === 'both') return ['toBase', 'toTarget'];
+  if (setting === 'toTarget') return ['toTarget'];
+  return ['toBase'];
+}
+
+export function progressKey(cardId, direction) {
+  return `${cardId}|${direction}`;
+}
+
+// Beispielsatz mit Lücke: "Quiero un {{café}}." → { before, answer, after }
+export function parseCloze(example) {
+  const match = String(example ?? '').match(/^(.*?)\{\{(.+?)\}\}(.*)$/s);
+  if (!match) return null;
+  const answer = match[2].trim();
+  if (!answer) return null;
+  return { before: match[1], answer, after: match[3] };
+}
+
+// Beispielsatz ohne Markierung, für die normale Anzeige.
+export function plainExample(example) {
+  return String(example ?? '').replace(/\{\{(.+?)\}\}/g, '$1');
+}
+
+// Sorgt dafür, dass dieselbe Karte nicht zweimal direkt hintereinander kommt.
+export function spreadSameCard(items) {
+  const result = [...items];
+  for (let i = 1; i < result.length; i++) {
+    if (result[i].cardId !== result[i - 1].cardId) continue;
+    const j = result.findIndex((it, k) => k > i && it.cardId !== result[i - 1].cardId);
+    if (j !== -1) {
+      [result[i], result[j]] = [result[j], result[i]];
+      continue;
+    }
+    // Weiter hinten gibt es keinen Tauschpartner → weiter vorne einen Platz suchen.
+    const id = result[i].cardId;
+    const k = result.findIndex(
+      (it, pos) => pos < i - 1 && it.cardId !== id && (pos === 0 || result[pos - 1].cardId !== id)
+    );
+    if (k === -1) break; // nicht vermeidbar (z. B. nur eine Karte übrig)
+    const [moved] = result.splice(i, 1);
+    result.splice(k, 0, moved);
+  }
+  return result;
+}
+
+function chooseMode(card, direction, settings, random) {
+  if (direction !== 'toTarget' || !settings.clozeEnabled) return 'normal';
+  if (!parseCloze(card.example)) return 'normal';
+  return random() < 0.5 ? 'cloze' : 'normal';
+}
+
+// Hauptfunktion: fällige Karten zuerst, danach eine kleine Portion neuer Karten.
+export function buildSession({ cards, progress, settings, today, random = Math.random }) {
+  const directions = activeDirections(settings.direction);
+  const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
+
+  const due = [];
+  const newCards = [];
+  for (const card of cards) {
+    let isNewCard = false;
+    for (const direction of directions) {
+      const p = byKey.get(progressKey(card.id, direction));
+      if (!p || p.phase < 1) isNewCard = true;
+      else if (isDue(p, today)) due.push({ card, direction, p });
+    }
+    if (isNewCard) newCards.push(card);
+  }
+
+  // Am längsten überfällig zuerst, bei Gleichstand niedrige Phase zuerst.
+  due.sort((a, b) => a.p.due.localeCompare(b.p.due) || a.p.phase - b.p.phase);
+
+  const items = due.map(({ card, direction }) => ({
+    cardId: card.id,
+    direction,
+    kind: 'due',
+    mode: chooseMode(card, direction, settings, random),
+  }));
+
+  // Neue Karten: erst alle in der ersten Richtung, dann alle in der zweiten.
+  // So liegen die beiden Richtungen einer Karte weit auseinander.
+  const portion = newCards.slice(0, Math.max(0, settings.newPerSession ?? 8));
+  for (const direction of directions) {
+    for (const card of portion) {
+      const p = byKey.get(progressKey(card.id, direction));
+      if (p && p.phase >= 1) continue;
+      items.push({
+        cardId: card.id,
+        direction,
+        kind: 'new',
+        mode: chooseMode(card, direction, settings, random),
+      });
+    }
+  }
+
+  return spreadSameCard(items);
+}
+
+// Freiwilliges Üben gelernter Karten. Es ändert keine Phasen (siehe srs.review).
+export function buildPracticeSession({ cards, progress, settings, limit = 20, random = Math.random }) {
+  const cardById = new Map(cards.map((c) => [c.id, c]));
+  const directions = activeDirections(settings.direction);
+  const learned = progress.filter(
+    (p) => p.learned && cardById.has(p.cardId) && directions.includes(p.direction)
+  );
+  // Mischen (Fisher-Yates)
+  const shuffled = [...learned];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const items = shuffled.slice(0, limit).map((p) => ({
+    cardId: p.cardId,
+    direction: p.direction,
+    kind: 'practice',
+    mode: chooseMode(cardById.get(p.cardId), p.direction, settings, random),
+  }));
+  return spreadSameCard(items);
+}
+
+// Nach einer falschen Antwort kommt die Frage am Ende der Runde noch einmal.
+// Sie wird möglichst weit hinten eingefügt, aber nicht direkt neben derselben Karte.
+// (Die gerade beantwortete Frage zählt als Nachbar vor Position 0.)
+export function requeue(remaining, item) {
+  const retry = { ...item, kind: item.kind === 'practice' ? 'practice' : 'retry' };
+  const result = [...remaining];
+  const id = item.cardId;
+  let pos = result.length;
+  for (let p = result.length; p >= 0; p--) {
+    const before = p === 0 ? item : result[p - 1];
+    const after = result[p];
+    if (before.cardId !== id && (!after || after.cardId !== id)) {
+      pos = p;
+      break;
+    }
+  }
+  result.splice(pos, 0, retry);
+  return result;
+}
