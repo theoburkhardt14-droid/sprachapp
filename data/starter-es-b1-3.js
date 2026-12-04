@@ -109,7 +109,7 @@ export const B1_WORDS_3 = [
 
   // ---------- Wohnen & Haushalt ----------
   ['wohnen', '(el) contrato de alquiler', ['(der) Mietvertrag'], 'Firmamos el {{contrato de alquiler}} mañana.', 'Morgen unterschreiben wir den Mietvertrag.'],
-  ['wohnen', '(el) casero', ['(der) Vermieter'], 'El {{casero}} no quiere arreglar la ducha.', 'Der Vermieter will die Dusche nicht reparieren.', 'weiblich: la casera'],
+  ['wohnen', '(el) arrendador', ['(der) Vermieter'], 'El {{arrendador}} no quiere arreglar la ducha.', 'Der Vermieter will die Dusche nicht reparieren.', 'umgangssprachlich: el casero'],
   ['wohnen', '(la) inmobiliaria', ['(die) Immobilienagentur', '(der) Makler'], 'Buscamos piso a través de una {{inmobiliaria}}.', 'Wir suchen über einen Makler eine Wohnung.'],
   ['wohnen', '(la) comisión', ['(die) Provision', '(die) Gebühr'], 'La inmobiliaria cobra una {{comisión}}.', 'Der Makler verlangt eine Provision.'],
   ['wohnen', '(la) visita al piso', ['(die) Wohnungsbesichtigung'], 'La {{visita al piso}} es a las seis.', 'Die Wohnungsbesichtigung ist um sechs.'],
@@ -198,7 +198,7 @@ export const B1_WORDS_3 = [
   ['gefuehle', 'sensible', ['sensibel', 'empfindsam'], 'Es una persona muy {{sensible}}.', 'Sie ist ein sehr sensibler Mensch.', 'Achtung: sensato = vernünftig'],
   ['gefuehle', 'valiente', ['mutig'], 'Eres muy {{valiente}}.', 'Du bist sehr mutig.'],
   ['gefuehle', 'cobarde', ['feige'], 'No seas {{cobarde}}.', 'Sei nicht feige.'],
-  ['gefuehle', 'paciente', ['geduldig'], 'Mi profesora es muy {{paciente}}.', 'Meine Lehrerin ist sehr geduldig.'],
+  ['gefuehle', 'tolerante', ['tolerant'], 'Mi profesora es muy {{tolerante}}.', 'Meine Lehrerin ist sehr tolerant.'],
   ['gefuehle', 'impaciente', ['ungeduldig'], 'No seas tan {{impaciente}}.', 'Sei nicht so ungeduldig.'],
   ['gefuehle', 'comprensivo', ['verständnisvoll'], 'Mi jefe es muy {{comprensivo}}.', 'Mein Chef ist sehr verständnisvoll.', 'weiblich: comprensiva'],
   ['gefuehle', 'cercano', ['nahestehend', 'nahbar'], 'Es un amigo muy {{cercano}}.', 'Er ist ein sehr enger Freund.', 'weiblich: cercana'],

@@ -64,7 +64,7 @@ test('Startliste: eindeutige IDs, jede Karte vollständig', () => {
 });
 
 test('Startliste: Wörter je Niveau, jedes Thema gut gefüllt', () => {
-  const expected = { A1: 500, A2: 500, B1: 500, B2: 100 };
+  const expected = { A1: 500, A2: 500, B1: 500, B2: 500 };
   for (const [level, count] of Object.entries(expected)) {
     assert.equal(STARTER_CARDS.filter((c) => c.level === level).length, count, level);
   }
@@ -81,12 +81,13 @@ test('Startliste: Wörter je Niveau, jedes Thema gut gefüllt', () => {
 
 test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
-  assert.equal(starterCardsSince(1).length, 1540);
-  assert.equal(starterCardsSince(2).length, 1500);
-  assert.equal(starterCardsSince(3).length, 1300);
-  assert.equal(starterCardsSince(4).length, 1200);
-  assert.equal(starterCardsSince(5).length, 800);
-  assert.equal(starterCardsSince(6).length, 400);
+  assert.equal(starterCardsSince(1).length, 1940);
+  assert.equal(starterCardsSince(2).length, 1900);
+  assert.equal(starterCardsSince(3).length, 1700);
+  assert.equal(starterCardsSince(4).length, 1600);
+  assert.equal(starterCardsSince(5).length, 1200);
+  assert.equal(starterCardsSince(6).length, 800);
+  assert.equal(starterCardsSince(7).length, 400);
   assert.equal(STARTER_CARDS[400].id, 'es-start-401');
   assert.equal(STARTER_CARDS[400].level, 'A1');
   assert.equal(STARTER_CARDS[799].id, 'es-start-800');
@@ -95,6 +96,8 @@ test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(STARTER_CARDS[1199].id, 'es-start-1200');
   assert.equal(STARTER_CARDS[1200].level, 'B1');
   assert.equal(STARTER_CARDS[1599].id, 'es-start-1600');
+  assert.equal(STARTER_CARDS[1600].level, 'B2');
+  assert.equal(STARTER_CARDS[1999].id, 'es-start-2000');
   assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
   assert.equal(STARTER_CARDS[100].id, 'es-start-101');
   assert.equal(STARTER_CARDS[100].level, 'A2');
@@ -108,8 +111,8 @@ test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(STARTER_CARDS[60].id, 'es-start-061');
 });
 
-test('Startliste: kein spanisches Wort doppelt', () => {
-  const terms = STARTER_CARDS.map((c) => displayText(c.term).toLowerCase());
+test('Startliste: kein spanisches Wort doppelt (auch nicht mit anderem Artikel)', () => {
+  const terms = STARTER_CARDS.map((c) => displayText(c.term).toLowerCase().replace(/^(el|la|los|las) /, ''));
   assert.equal(new Set(terms).size, terms.length);
 });
 
