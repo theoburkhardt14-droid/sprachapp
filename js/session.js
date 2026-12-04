@@ -101,17 +101,20 @@ export function orderNewCards(cards, { decks = [], profile = null } = {}) {
 
 // ---------- Niveau-Stufen ----------
 //
-// Neue Wörter eines Niveaus kommen erst, wenn alle Wörter des Niveaus davor
+// Neue Wörter eines Niveaus kommen erst, wenn 80 % der Wörter des Niveaus davor
 // mindestens Phase 4 erreicht haben (also die ersten drei Phasen geschafft sind).
-// So lernt man nicht zu viele neue Wörter auf einmal.
+// So lernt man nicht zu viele neue Wörter auf einmal, aber ein paar schwierige
+// Wörter halten einen auch nicht auf. Übrige Wörter des niedrigeren Niveaus kommen zuerst.
 // Wörter ohne Niveau (eigene Listen) sind nie gesperrt.
 
 export const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 export const LEVEL_GATE_PHASE = 4;
+export const LEVEL_GATE_SHARE = 0.8;
 
-// Ergebnis: { level, ready, total, next }
+// Ergebnis: { level, ready, needed, total, next }
 //   level  höchstes Niveau, aus dem gerade neue Wörter kommen dürfen (null = keine Niveau-Inhalte)
 //   ready  wie viele Wörter dieses Niveaus schon Phase 4 erreicht haben, total = alle des Niveaus
+//   needed wie viele es sein müssen, damit das nächste Niveau startet (80 %)
 //   next   das nächste Niveau mit Inhalten, das danach freigeschaltet wird (oder null)
 export function levelGate({ cards, progress, settings, decks = [] }) {
   const directions = activeDirections(settings.direction);
@@ -127,13 +130,14 @@ export function levelGate({ cards, progress, settings, decks = [] }) {
     level,
     cards: cards.filter((c) => c.level === level && !paused.has(c.deckId)),
   })).filter((l) => l.cards.length > 0);
-  if (!levels.length) return { level: null, ready: 0, total: 0, next: null };
+  if (!levels.length) return { level: null, ready: 0, needed: 0, total: 0, next: null };
 
   for (let i = 0; i < levels.length; i++) {
     const { level, cards: levelCards } = levels[i];
     const ready = levelCards.filter(isReady).length;
-    if (ready < levelCards.length || i === levels.length - 1) {
-      return { level, ready, total: levelCards.length, next: levels[i + 1]?.level ?? null };
+    const needed = Math.ceil(levelCards.length * LEVEL_GATE_SHARE);
+    if (ready < needed || i === levels.length - 1) {
+      return { level, ready, needed, total: levelCards.length, next: levels[i + 1]?.level ?? null };
     }
   }
 }
@@ -177,7 +181,13 @@ export function buildSession({ cards, progress, settings, today, decks = [], pro
 
   // Neue Karten: erst alle in der ersten Richtung, dann alle in der zweiten.
   // So liegen die beiden Richtungen einer Karte weit auseinander.
-  const ordered = orderNewCards(newCards, { decks, profile });
+  // Niedrigeres Niveau zuerst (Wörter ohne Niveau zählen wie das aktuelle Niveau),
+  // innerhalb eines Niveaus bleibt die Reihenfolge nach Themen.
+  const rank = (card) => LEVEL_ORDER.indexOf(LEVEL_ORDER.includes(card.level) ? card.level : gate.level);
+  const ordered = orderNewCards(newCards, { decks, profile })
+    .map((card, i) => ({ card, i }))
+    .sort((a, b) => rank(a.card) - rank(b.card) || a.i - b.i)
+    .map(({ card }) => card);
   const portion = ordered.slice(0, Math.max(0, settings.newPerSession ?? 8));
   for (const direction of directions) {
     for (const card of portion) {

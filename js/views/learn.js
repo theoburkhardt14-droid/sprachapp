@@ -87,7 +87,7 @@ function showOverview(main, ctx) {
   // Wann das nächste Niveau startet
   const gate = levelGate(data);
   const gateNote = gate.next
-    ? h('p', { class: 'muted small' }, `Neue ${gate.next}-Wörter kommen, sobald alle ${gate.level}-Wörter Phase ${LEVEL_GATE_PHASE} erreicht haben: ${gate.ready} von ${gate.total}.`)
+    ? h('p', { class: 'muted small' }, `Neue ${gate.next}-Wörter kommen, sobald ${gate.needed} von ${gate.total} ${gate.level}-Wörtern (80 %) Phase ${LEVEL_GATE_PHASE} erreicht haben. Geschafft: ${gate.ready}.`)
     : null;
 
   // Fällige Grammatik-Lektionen
