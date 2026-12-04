@@ -89,7 +89,7 @@ export function render(main, ctx) {
           )
         )
       ),
-      h('p', { class: 'muted small' }, 'Jedes Niveau ist ein Sechstel des Weges. Neue Wörter eines Niveaus kommen, wenn alle Wörter des Niveaus davor Phase 4 erreicht haben.')
+      h('p', { class: 'muted small' }, 'Jedes Niveau ist ein Sechstel des Weges. Neue Wörter eines Niveaus kommen, wenn 80 % der Wörter des Niveaus davor Phase 4 erreicht haben.')
     ),
     h('section', { class: 'panel' },
       h('h2', {}, 'Insgesamt'),

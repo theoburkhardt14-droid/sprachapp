@@ -29,7 +29,7 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Eine Karte in Phase *n* kommt nach diesem Abstand wieder: **1, 3, 7, 21, 60, 180 Tage**. Die Werte lassen sich in den Einstellungen ändern.
 - Wer Phase 6 besteht, hat das Wort **gelernt**. Es kommt dann nicht mehr automatisch und fällt auch nie zurück in Phase 1.
 - Neue Wörter kommen in kleinen Portionen, Standard sind 8 pro Runde. Fällige Wörter kommen immer zuerst.
-- **Niveau für Niveau:** Neue A2-Wörter kommen erst, wenn alle A1-Wörter mindestens Phase 4 erreicht haben (die ersten drei Phasen also geschafft sind). Von A2 nach B1 und von B1 nach B2 gilt dasselbe. Auf der Seite *Lernen* steht, wie weit du bist. Eigene Wörter ohne Niveau sind nie gesperrt.
+- **Niveau für Niveau:** Neue A2-Wörter kommen erst, wenn 80 % der A1-Wörter mindestens Phase 4 erreicht haben (die ersten drei Phasen also geschafft sind). Die übrigen A1-Wörter kommen danach weiter vor den A2-Wörtern dran. Von A2 nach B1 und von B1 nach B2 gilt dasselbe. Auf der Seite *Lernen* steht, wie weit du bist. Eigene Wörter ohne Niveau sind nie gesperrt.
 - Die App akzeptiert auch: andere Groß- und Kleinschreibung, fehlende Akzente (mit Hinweis), mehrere richtige Übersetzungen, weggelassene Teile in Klammern wie „(el) café“ und kleine Tippfehler (abschaltbar).
 - Hat die App dich zu Unrecht als falsch gewertet, tippe auf **„Ich hatte recht“**.
 
@@ -97,7 +97,7 @@ Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und
 | `js/grammar.js` | Grammatik-Übungen prüfen und Lektionen im Karteikasten führen |
 | `js/progress.js` | Fortschritt je Niveau und Tagesziel |
 | `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Grammatik, Fortschritt, Einstellungen |
-| `data/starter-es.js`, `starter-es-a2.js`, `-b1.js`, `-b2.js` | selbst geschriebener Wortschatz (je 100 Wörter für A1 bis B2; 9 Themen) |
+| `data/starter-es.js`, `starter-es-a2.js`, `-b1.js`, `-b2.js`, `starter-es-a1-2.js` … `starter-es-b2-3.js` | selbst geschriebener Wortschatz (je 500 Wörter für A1 bis B2, jedes mit eigenem Beispielsatz; 9 Themen) |
 | `data/grammar-es.js`, `grammar-es-a2.js`, `-b1.js`, `-b2.js`, `grammar-lesson.js` | selbst geschriebene Grammatik (je 8 Lektionen für A1 bis B2) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
 | `tests/` | automatische Tests |
