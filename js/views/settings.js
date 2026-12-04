@@ -15,6 +15,7 @@ export function render(main, ctx) {
     h('input', { type: 'number', id: `iv-${i}`, min: 1, max: 3650, step: 1, inputmode: 'numeric', value: s.intervals[i], required: true })
   );
   const newPerSession = h('input', { type: 'number', id: 'new-per', min: 0, max: 50, step: 1, inputmode: 'numeric', value: s.newPerSession });
+  const dailyGoal = h('input', { type: 'number', id: 'daily-goal', min: 0, max: 500, step: 1, inputmode: 'numeric', value: s.dailyGoal });
   const directions = [
     ['toBase', 'Spanisch → Deutsch'],
     ['toTarget', 'Deutsch → Spanisch'],
@@ -36,6 +37,7 @@ export function render(main, ctx) {
       ...ctx.data.settings, // andere Einstellungen (z. B. Aussprache) bleiben erhalten
       intervals: values,
       newPerSession: Number(newPerSession.value),
+      dailyGoal: Number(dailyGoal.value),
       direction: main.querySelector('input[name="direction"]:checked')?.value,
       typoTolerance: typo.checked,
       clozeEnabled: cloze.checked,
@@ -134,6 +136,11 @@ export function render(main, ctx) {
       h('div', { class: 'field' },
         h('label', { for: 'new-per' }, 'Neue Wörter pro Runde'),
         newPerSession
+      ),
+      h('div', { class: 'field' },
+        h('label', { for: 'daily-goal' }, 'Tagesziel (Antworten pro Tag)'),
+        dailyGoal,
+        h('p', { class: 'hint' }, '0 = kein Tagesziel. Ein verpasster Tag hat keine Folgen.')
       ),
       h('fieldset', {}, h('legend', {}, 'Abfragerichtung'), directions),
       h('label', { class: 'choice' }, typo, 'Kleine Tippfehler verzeihen'),

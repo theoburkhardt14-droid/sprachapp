@@ -46,6 +46,14 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Mit **80 % oder mehr** in der ersten Runde kommt die Lektion in den Karteikasten (Phase 1). Ab dann meldet sie sich auf der Seite *Lernen* zur Wiederholung mit 5 Übungen und folgt denselben Abständen wie die Vokabeln.
 - Grammatik ist bei den Endungen streng (keine Tippfehler-Toleranz), fehlende Akzente gelten aber als richtig, mit Hinweis.
 
+## Fortschritt und Tagesziel
+
+- Der Reiter **Fortschritt** zeigt dein **aktuelles Niveau** (zuerst A1) und den **Weg bis C2**. Jedes Niveau ist ein Sechstel des Weges.
+- Gezählt werden Wörter und Grammatik-Lektionen des Niveaus. Jede Phase zählt anteilig: Phase 3 von 6 ist halb geschafft, „gelernt“ ganz. So bewegt sich der Balken schon nach den ersten Runden.
+- Das **Tagesziel** zählt deine Antworten (Vokabeln und Grammatik). Standard sind 20 pro Tag, unter *Einstellungen → Lernrunde* änderbar, 0 schaltet es aus.
+- Es gibt bewusst keine Serien und keine Hinweise auf verpasste Tage. Ein neuer Tag beginnt einfach bei 0.
+- Eigene Wörter ohne Niveau zählen bei „sicher gelernt“ mit, aber bei keinem Niveau.
+
 ## Themen und eigene Listen
 
 - Beim ersten Start wählst du **Ziel, Themen und Tempo**. Neue Wörter aus deinen Themen und eigenen Listen kommen zuerst und abwechselnd, die anderen Themen später. Ändern kannst du das unter *Einstellungen → Ziel und Themen*.
@@ -82,7 +90,8 @@ Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und
 | `js/csv.js` | CSV lesen und schreiben |
 | `js/speech.js`, `js/ipa.js` | Vorlesen und Lautschrift |
 | `js/grammar.js` | Grammatik-Übungen prüfen und Lektionen im Karteikasten führen |
-| `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Grammatik, Einstellungen |
+| `js/progress.js` | Fortschritt je Niveau und Tagesziel |
+| `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Grammatik, Fortschritt, Einstellungen |
 | `data/starter-es.js` | selbst geschriebene Startliste (100 Wörter, A1, 5 Themen) |
 | `data/grammar-es.js` | selbst geschriebene Grammatik-Lektionen (8 Lektionen, A1) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |

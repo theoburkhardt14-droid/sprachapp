@@ -8,12 +8,14 @@ import * as listsView from './views/lists.js';
 import * as settingsView from './views/settings.js';
 import * as welcomeView from './views/welcome.js';
 import * as grammarView from './views/grammar.js';
+import * as progressView from './views/progress.js';
 
 const routes = {
   lernen: learnView,
   karten: cardsView,
   listen: listsView,
   grammatik: grammarView,
+  fortschritt: progressView,
   einstellungen: settingsView,
 };
 
@@ -27,15 +29,16 @@ const ctx = {
   data: null,
   // Daten neu laden, Bildschirm bleibt
   async reload() {
-    const [decks, cards, progress, settings, profile, lessonProgress] = await Promise.all([
+    const [decks, cards, progress, settings, profile, lessonProgress, activity] = await Promise.all([
       getAll('decks'),
       getAll('cards'),
       getAll('progress'),
       loadSettings(),
       loadProfile(),
       getAll('lessonProgress'),
+      getAll('activity'),
     ]);
-    ctx.data = { decks, cards, progress, settings, profile, lessonProgress };
+    ctx.data = { decks, cards, progress, settings, profile, lessonProgress, activity };
   },
   // Daten neu laden und aktuellen Bildschirm neu zeichnen
   async refresh() {
@@ -70,7 +73,8 @@ async function start() {
     await syncStarter(STARTER_DECK, STARTER_VERSION, starterCardsSince);
     await ctx.reload();
     showRoute();
-    window.addEventListener('hashchange', showRoute);
+    // Bei jedem Bildschirmwechsel frisch laden, damit z. B. eine abgebrochene Runde schon zählt
+    window.addEventListener('hashchange', () => ctx.refresh());
     requestPersistence();
   } catch (err) {
     main.textContent = `Die App konnte nicht starten: ${err.message}`;

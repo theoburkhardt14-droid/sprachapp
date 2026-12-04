@@ -20,7 +20,7 @@ import {
 } from '../grammar.js';
 import { requeue } from '../session.js';
 import { toDateKey, isDue } from '../srs.js';
-import { put } from '../db.js';
+import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable } from '../speech.js';
 
 export function render(main, ctx, [lessonId, mode] = []) {
@@ -185,6 +185,7 @@ function runRound(main, ctx, lesson, type) {
 
   function evaluate(item, answer) {
     const check = checkExercise(item.exercise, answer);
+    logAnswer(today, { correct: check.correct }); // fürs Tagesziel, ohne auf die Datenbank zu warten
     if (item.kind === 'first') firstTry.set(item.exercise.id, check.correct);
     let retry = null;
     if (!check.correct && item.kind === 'first') {
@@ -211,6 +212,7 @@ function runRound(main, ctx, lesson, type) {
           class: 'secondary',
           onclick: () => {
             if (item.kind === 'first') firstTry.set(exercise.id, true);
+            logAnswer(today, { fix: true });
             if (retry) queue = queue.filter((it) => it !== retry);
             showFeedback(item, answer, check, null, true);
           },

@@ -28,6 +28,19 @@ test('Grammatik-Lernstand: alte Sicherungen ohne, neue mit', () => {
   assert.deepEqual(validateBackup(withLessons).lessonProgress, [{ lessonId: 'es-a1-gustar', phase: 2 }]);
 });
 
+test('Tagesprotokoll und Tagesziel: alte Sicherungen ohne, neue bereinigt', () => {
+  assert.deepEqual(validateBackup(valid).activity, []);
+  assert.equal(validateBackup(valid).settings.dailyGoal, 20);
+  const withActivity = {
+    ...valid,
+    settings: { dailyGoal: 0 },
+    activity: [{ date: '2026-12-04', answers: '12', correct: 9 }, { date: 'gestern', answers: 3 }, null],
+  };
+  const clean = validateBackup(withActivity);
+  assert.deepEqual(clean.activity, [{ date: '2026-12-04', answers: 12, correct: 9 }]);
+  assert.equal(clean.settings.dailyGoal, 0);
+});
+
 test('fremde oder kaputte Dateien werden abgelehnt', () => {
   assert.throws(() => validateBackup(null), /keine Sicherung/);
   assert.throws(() => validateBackup({ format: 'x' }), /keine Sicherung/);

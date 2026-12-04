@@ -273,6 +273,20 @@ a.button { text-decoration: none; }
 .examples li p { margin: 0; }
 .due-lessons { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* ---------- Fortschritt ---------- */
+
+.big-number { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1.1; margin: 0 0 8px; }
+.level-bar { width: 100%; height: 10px; accent-color: var(--accent); }
+.panel > .level-bar { margin-bottom: 12px; }
+.stat-list { padding-left: 1.2em; margin: 0 0 10px; }
+.stat-list li { margin-bottom: 4px; }
+.level-list { list-style: none; padding: 0; margin: 12px 0; }
+.level-list li { display: grid; grid-template-columns: 2.5em 1fr 3.5em; align-items: center; gap: 10px; min-height: 36px; }
+.level-list .level-name { font-weight: 600; color: var(--muted); }
+.level-list .is-current .level-name { color: var(--accent); }
+.level-list .level-value { text-align: right; font-size: 0.92rem; }
+.level-list .level-empty { grid-column: 2 / 4; }
+
 /* ---------- Aussprache ---------- */
 
 .term-block .term { margin-bottom: 4px; }
@@ -322,8 +336,14 @@ select {
 .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .filter-row > * { flex: 1 1 200px; }
 
+/* Fünf Menüpunkte: auf schmalen Handys etwas kleinere Schrift */
+@media (max-width: 480px) {
+  .tabbar a { padding: 16px 2px; font-size: 0.78rem; }
+}
+
 @media (max-width: 380px) {
   .interval-grid { grid-template-columns: repeat(2, 1fr); }
+  .tabbar a { font-size: 0.7rem; }
   .term { font-size: 1.7rem; }
 }
 

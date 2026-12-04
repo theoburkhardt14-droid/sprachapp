@@ -6,14 +6,16 @@
 //   progress  Lernstand je Richtung    Schlüssel: [cardId, direction]
 //   kv        Einstellungen und Meta   Schlüssel: key
 //   lessonProgress  Lernstand der Grammatik-Lektionen   Schlüssel: lessonId (ab DB-Version 2)
+//   activity  Tagesprotokoll (Antworten je Tag)        Schlüssel: date (ab DB-Version 3)
 //
 // Wenn sich der Aufbau ändert: DB_VERSION erhöhen und in onupgradeneeded ergänzen.
 
 import { DEFAULT_INTERVALS, normalizeIntervals } from './srs.js';
+import { recordAnswer, emptyDay } from './progress.js';
 
 const DB_NAME = 'sprachapp';
-const DB_VERSION = 2;
-export const SCHEMA_VERSION = 2;
+const DB_VERSION = 3;
+export const SCHEMA_VERSION = 3;
 
 export const DEFAULT_SETTINGS = {
   intervals: DEFAULT_INTERVALS,
@@ -25,6 +27,7 @@ export const DEFAULT_SETTINGS = {
   autoSpeak: false, // Wörter automatisch vorlesen
   slowSpeech: false,
   showIpa: true, // Lautschrift anzeigen
+  dailyGoal: 20, // Antworten pro Tag, 0 = kein Tagesziel
 };
 
 let dbPromise = null;
@@ -45,6 +48,8 @@ export function openDb() {
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'key' });
       // Version 2 (Etappe 4): Grammatik
       if (!db.objectStoreNames.contains('lessonProgress')) db.createObjectStore('lessonProgress', { keyPath: 'lessonId' });
+      // Version 3 (Etappe 5): Tagesprotokoll für das Tagesziel
+      if (!db.objectStoreNames.contains('activity')) db.createObjectStore('activity', { keyPath: 'date' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -109,11 +114,23 @@ export async function deleteCard(cardId) {
   return transactionDone(tx);
 }
 
-// Alles ersetzen (für den Import eines Backups) – in einem Schritt, damit nichts halb passiert.
-export async function replaceAll({ decks, cards, progress, settings, profile, lessonProgress = [] }) {
+// Eine Antwort ins Tagesprotokoll eintragen (lesen und schreiben in einem Schritt).
+// options wie bei recordAnswer: { correct } oder { fix: true } für "Ich hatte recht".
+export async function logAnswer(date, options) {
   const db = await openDb();
-  const tx = db.transaction(['decks', 'cards', 'progress', 'kv', 'lessonProgress'], 'readwrite');
-  const stores = { decks, cards, progress, lessonProgress };
+  const tx = db.transaction('activity', 'readwrite');
+  const os = tx.objectStore('activity');
+  os.get(date).onsuccess = (event) => {
+    os.put(recordAnswer(event.target.result ?? emptyDay(date), options));
+  };
+  return transactionDone(tx);
+}
+
+// Alles ersetzen (für den Import eines Backups) – in einem Schritt, damit nichts halb passiert.
+export async function replaceAll({ decks, cards, progress, settings, profile, lessonProgress = [], activity = [] }) {
+  const db = await openDb();
+  const tx = db.transaction(['decks', 'cards', 'progress', 'kv', 'lessonProgress', 'activity'], 'readwrite');
+  const stores = { decks, cards, progress, lessonProgress, activity };
   for (const [name, rows] of Object.entries(stores)) {
     const os = tx.objectStore(name);
     os.clear();
@@ -138,6 +155,7 @@ export function cleanSettings(raw = {}) {
     autoSpeak: Boolean(s.autoSpeak),
     slowSpeech: Boolean(s.slowSpeech),
     showIpa: Boolean(s.showIpa),
+    dailyGoal: Math.min(500, Math.max(0, Math.round(Number(s.dailyGoal) || 0))),
   };
 }
 

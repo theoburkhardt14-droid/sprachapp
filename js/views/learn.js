@@ -12,11 +12,12 @@ import {
 } from '../session.js';
 import { review, introduce, newProgress, toDateKey, MAX_PHASE } from '../srs.js';
 import { checkAnswer, displayText, normalize } from '../answer-check.js';
-import { put } from '../db.js';
+import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable, stopSpeaking } from '../speech.js';
 import { ipaFor } from '../ipa.js';
 import { dueLessons } from '../grammar.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
+import { goalPanel } from './progress.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
@@ -97,6 +98,7 @@ function showOverview(main, ctx) {
     main,
     h('h1', {}, 'Lernen'),
     h('section', { class: 'panel' }, startArea),
+    data.settings.dailyGoal ? goalPanel(data, today) : null,
     grammarPanel,
     h('section', { class: 'panel' }, h('h2', {}, 'Dein Karteikasten'), phaseList, h('p', { class: 'muted small' }, `Abfrage: ${directionLabel(data.settings.direction === 'both' ? 'toBase' : data.settings.direction)}${data.settings.direction === 'both' ? ' und umgekehrt' : ''} · ändern unter Einstellungen`)),
     s.learned > 0
@@ -265,6 +267,7 @@ function runSession(main, ctx, type) {
     const before = progressMap.get(key) ?? newProgress(card.id, item.direction);
     const after = apply(item, before, check.correct);
     if (after) await save(after);
+    await logAnswer(today, { correct: check.correct });
 
     answered++;
     if (item.kind !== 'retry') stats.questions++;
@@ -328,6 +331,7 @@ function runSession(main, ctx, type) {
               countChange(before, after, -1);
               const fixed = apply(item, before, true);
               if (fixed) await save(fixed);
+              await logAnswer(today, { fix: true });
               countChange(before, fixed, +1);
               if (item.kind !== 'retry') stats.firstTry++;
               if (retryItem) queue = queue.filter((it) => it !== retryItem);
