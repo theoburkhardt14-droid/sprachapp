@@ -18,6 +18,8 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 - Neue Dateien in `FILES` in `sw.js` eintragen und `CACHE_VERSION` erhöhen. `tests/pwa.test.js` prüft das.
 - Startliste (`data/starter-es.js`): Neue Wörter nur als neuen Block unten anhängen und `STARTER_VERSION` erhöhen. IDs bestehender Karten nie ändern. `syncStarter` rüstet bestehende Nutzer nach.
 - CSV: Semikolon als Trenner, mehrere Werte in einem Feld mit `|` (siehe `js/csv.js`).
+- Einstellungen immer mit `{ ...ctx.data.settings, ...neu }` speichern, sonst gehen andere Werte verloren.
+- Aussprache: `js/speech.js` (Browser-Sprachausgabe), Lautschrift `js/ipa.js` (Regeln, getestet in `tests/ipa.test.js`). Nie vorlesen, wenn es die Antwort verrät.
 
 ## Wiederholungslogik (Karteikasten mit 6 Phasen)
 - Standard-Abstände: 1, 3, 7, 21, 60 und 180 Tage, in den Einstellungen änderbar.

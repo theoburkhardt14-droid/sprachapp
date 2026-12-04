@@ -5,6 +5,7 @@ import { DEFAULT_INTERVALS, MAX_PHASE } from '../srs.js';
 import { saveSettings } from '../db.js';
 import { downloadBackup, importBackupText } from '../backup.js';
 import { profileForm } from './welcome.js';
+import { speak, speechAvailable, currentVoice } from '../speech.js';
 
 export function render(main, ctx) {
   const s = ctx.data.settings;
@@ -32,6 +33,7 @@ export function render(main, ctx) {
       return;
     }
     await saveSettings({
+      ...ctx.data.settings, // andere Einstellungen (z. B. Aussprache) bleiben erhalten
       intervals: values,
       newPerSession: Number(newPerSession.value),
       direction: main.querySelector('input[name="direction"]:checked')?.value,
@@ -41,6 +43,54 @@ export function render(main, ctx) {
     await ctx.reload();
     message.textContent = 'Gespeichert.';
   }
+
+  // ----- Aussprache -----
+  const pronunciation = [
+    ['es-ES', 'Spanien'],
+    ['latam', 'Lateinamerika'],
+  ].map(([value, label]) =>
+    h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'pronunciation', value, checked: s.pronunciation === value }), label)
+  );
+  const autoSpeak = h('input', { type: 'checkbox', id: 'auto-speak', checked: s.autoSpeak });
+  const slowSpeech = h('input', { type: 'checkbox', id: 'slow-speech', checked: s.slowSpeech });
+  const showIpa = h('input', { type: 'checkbox', id: 'show-ipa', checked: s.showIpa });
+  const voiceInfo = h('p', { class: 'muted small', 'aria-live': 'polite' });
+  const speechMessage = h('p', { class: 'form-message', role: 'status' });
+
+  function readSpeechForm() {
+    return {
+      pronunciation: main.querySelector('input[name="pronunciation"]:checked')?.value,
+      autoSpeak: autoSpeak.checked,
+      slowSpeech: slowSpeech.checked,
+      showIpa: showIpa.checked,
+    };
+  }
+
+  function describeVoice() {
+    if (!speechAvailable()) {
+      voiceInfo.textContent = 'Dieser Browser kann nicht vorlesen.';
+      return;
+    }
+    const voice = currentVoice(readSpeechForm().pronunciation);
+    voiceInfo.textContent = voice
+      ? `Stimme: ${voice.name} (${voice.lang})`
+      : 'Keine spanische Stimme gefunden. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen (mit Sprachausgabe). Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.';
+  }
+
+  function testVoice() {
+    const f = readSpeechForm();
+    speak('Hola, ¿qué tal? Me gusta aprender español.', { variant: f.pronunciation, slow: f.slowSpeech });
+    describeVoice();
+  }
+
+  async function onSaveSpeech(e) {
+    e.preventDefault();
+    await saveSettings({ ...ctx.data.settings, ...readSpeechForm() });
+    await ctx.reload();
+    speechMessage.textContent = 'Gespeichert.';
+  }
+
+  if (speechAvailable()) window.speechSynthesis.addEventListener?.('voiceschanged', describeVoice, { once: true });
 
   function resetIntervals() {
     intervalInputs.forEach((input, i) => (input.value = DEFAULT_INTERVALS[i]));
@@ -92,6 +142,20 @@ export function render(main, ctx) {
       h('button', { type: 'submit', class: 'primary' }, 'Speichern')
     ),
 
+    h('form', { class: 'panel', onsubmit: onSaveSpeech },
+      h('h2', {}, 'Aussprache'),
+      h('fieldset', {}, h('legend', {}, 'Stimme und Lautschrift'), pronunciation),
+      h('label', { class: 'choice' }, autoSpeak, 'Wörter automatisch vorlesen'),
+      h('label', { class: 'choice' }, slowSpeech, 'Langsamer sprechen'),
+      h('label', { class: 'choice' }, showIpa, 'Lautschrift anzeigen'),
+      voiceInfo,
+      speechMessage,
+      h('div', { class: 'row' },
+        h('button', { type: 'submit', class: 'primary' }, 'Speichern'),
+        speechAvailable() ? h('button', { type: 'button', class: 'secondary', onclick: testVoice }, 'Stimme testen') : null
+      )
+    ),
+
     h('section', { class: 'panel' },
       h('h2', {}, 'Ziel und Themen'),
       profileForm({
@@ -119,4 +183,5 @@ export function render(main, ctx) {
       h('p', { class: 'muted small' }, 'Keine Werbung, kein Abo, keine Tracker. Alles bleibt auf deinem Gerät. Die App funktioniert auch offline.')
     )
   );
+  describeVoice();
 }

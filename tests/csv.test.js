@@ -67,9 +67,9 @@ test('cardsFromCsv: leere Datei', () => {
 });
 
 test('Export und Re-Import ergeben dieselben Karten', () => {
-  const original = STARTER_CARDS.slice(0, 15);
+  const original = STARTER_CARDS.slice(0, 15).map((c, i) => ({ ...c, ipa: i === 0 ? '/ˈola/' : '' }));
   const csv = cardsToCsv(original);
-  assert.ok(csv.startsWith('spanisch;deutsch;beispielsatz;beispiel_deutsch;notiz;varianten;thema\r\n'));
+  assert.ok(csv.startsWith('spanisch;deutsch;beispielsatz;beispiel_deutsch;notiz;varianten;thema;lautschrift\r\n'));
   const { cards, errors } = cardsFromCsv(csv, { deckId: 'neu', makeId });
   assert.equal(errors.length, 0);
   assert.equal(cards.length, original.length);
@@ -82,6 +82,7 @@ test('Export und Re-Import ergeben dieselben Karten', () => {
     assert.equal(c.note, o.note);
     assert.deepEqual(c.alternatives, o.alternatives);
     assert.deepEqual(c.topics, o.topics);
+    assert.equal(c.ipa, o.ipa);
   });
 });
 

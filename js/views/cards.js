@@ -5,6 +5,8 @@ import { displayText, normalize, stripAccents } from '../answer-check.js';
 import { parseCloze, progressKey } from '../session.js';
 import { toDateKey } from '../srs.js';
 import { put, deleteCard } from '../db.js';
+import { spanishIpa } from '../ipa.js';
+import { speak, speechAvailable } from '../speech.js';
 
 const OWN_DECK = { id: 'es-own', name: 'Eigene Wörter', kind: 'own', active: true, targetLang: 'es', baseLang: 'de', topics: [] };
 
@@ -133,6 +135,20 @@ function showForm(main, ctx, card) {
   const note = h('input', { id: 'f-note', value: c.note ?? '' });
   const message = h('p', { class: 'form-message', role: 'alert' });
 
+  // Lautschrift: leer lassen = automatisch berechnet (steht als Platzhalter im Feld)
+  const settings = ctx.data.settings;
+  const ipa = h('input', { id: 'f-ipa', value: c.ipa ?? '', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'f-ipa-hint' });
+  const updateIpaHint = () => (ipa.placeholder = spanishIpa(term.value, settings.pronunciation) || '/…/');
+  term.addEventListener('input', updateIpaHint);
+  updateIpaHint();
+  const listen = speechAvailable()
+    ? h('button', {
+        type: 'button',
+        class: 'speak',
+        onclick: () => speak(displayText(term.value), { variant: settings.pronunciation, slow: settings.slowSpeech }),
+      }, h('span', { 'aria-hidden': 'true', class: 'speak-icon' }), 'Anhören')
+    : null;
+
   // Listen-Auswahl. "Eigene Wörter" gibt es immer, auch wenn die Liste noch nicht existiert.
   const deckOptions = [...ctx.data.decks];
   if (!deckOptions.some((d) => d.id === OWN_DECK.id)) deckOptions.push(OWN_DECK);
@@ -164,6 +180,7 @@ function showForm(main, ctx, card) {
       example: example.value.trim(),
       exampleTranslation: exampleTranslation.value.trim(),
       note: note.value.trim(),
+      ipa: ipa.value.trim(),
       topics: c.topics ?? [],
       level: c.level ?? '',
       createdAt: c.createdAt ?? toDateKey(),
@@ -183,6 +200,8 @@ function showForm(main, ctx, card) {
     h('h1', {}, isNew ? 'Neue Karte' : 'Karte bearbeiten'),
     h('form', { class: 'panel card-form', onsubmit: onSave },
       field('f-term', 'Spanisch', term, 'Optionale Teile in Klammern, z. B. „(el) libro“. Dann zählt auch „libro“.'),
+      listen,
+      field('f-ipa', 'Lautschrift (optional)', ipa, 'Leer lassen: Die App berechnet sie selbst (siehe Vorschlag im Feld). Nur bei Fremdwörtern nötig.'),
       field('f-alt', 'Weitere spanische Varianten (optional)', alternatives, 'Mehrere mit ; oder | trennen, z. B. „(la) computadora“.'),
       field('f-trans', 'Deutsch', translations, 'Mehrere richtige Übersetzungen mit ; oder | trennen, z. B. „(das) Haus; (das) Zuhause“.'),
       field('f-example', 'Beispielsatz (optional)', example, 'Für den Lückentext das Wort in {{ }} setzen: „Leo un {{libro}}.“'),

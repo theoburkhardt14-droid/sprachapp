@@ -252,6 +252,34 @@ legend { font-weight: 600; margin-bottom: 4px; }
 
 .onboarding .tabbar { display: none; }
 
+/* ---------- Aussprache ---------- */
+
+.term-block .term { margin-bottom: 4px; }
+.term-block { margin-bottom: 12px; }
+.term-block.compact p { margin-bottom: 2px; }
+.term-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ipa { font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Segoe UI', 'Lucida Sans Unicode', sans-serif; color: var(--muted); }
+.speak {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: none;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 0.92rem;
+  gap: 8px;
+  border-radius: 999px;
+}
+.example .speak { margin-top: 4px; }
+.card-form > .speak { margin: -6px 0 14px; }
+/* kleines Lautsprecher-Symbol aus CSS, ohne Bilddatei */
+.speak-icon {
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%);
+  flex: none;
+}
+
 /* ---------- Listen ---------- */
 
 .list-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

@@ -89,6 +89,7 @@ function columnAliases(targetName, baseName) {
     note: ['notiz', 'anmerkung', 'note'],
     alternatives: ['varianten', 'alternativen', 'alternatives'],
     topics: ['thema', 'themen', 'topic', 'topics'],
+    ipa: ['lautschrift', 'ipa', 'aussprache'],
   };
 }
 
@@ -149,6 +150,7 @@ export function cardsFromCsv(
       exampleTranslation: cell('exampleTranslation'),
       note: cell('note'),
       topics: splitMulti(cell('topics')),
+      ipa: cell('ipa'),
       level: '',
       createdAt: today,
     });
@@ -169,7 +171,7 @@ function quote(value, sep) {
 export function cardsToCsv(cards, { targetName = 'Spanisch', baseName = 'Deutsch', sep = ';' } = {}) {
   const t = targetName.toLowerCase();
   const b = baseName.toLowerCase();
-  const header = [t, b, 'beispielsatz', `beispiel_${b}`, 'notiz', 'varianten', 'thema'];
+  const header = [t, b, 'beispielsatz', `beispiel_${b}`, 'notiz', 'varianten', 'thema', 'lautschrift'];
   const lines = [header.join(sep)];
   for (const c of cards) {
     lines.push(
@@ -181,6 +183,7 @@ export function cardsToCsv(cards, { targetName = 'Spanisch', baseName = 'Deutsch
         c.note,
         (c.alternatives ?? []).join(' | '),
         (c.topics ?? []).join(' | '),
+        c.ipa ?? '',
       ]
         .map((v) => quote(v, sep))
         .join(sep)

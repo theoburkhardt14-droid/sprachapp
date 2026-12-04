@@ -20,6 +20,10 @@ export const DEFAULT_SETTINGS = {
   direction: 'toBase', // 'toBase' | 'toTarget' | 'both'
   typoTolerance: true,
   clozeEnabled: true,
+  pronunciation: 'es-ES', // 'es-ES' (Spanien) | 'latam' (Lateinamerika)
+  autoSpeak: false, // Wörter automatisch vorlesen
+  slowSpeech: false,
+  showIpa: true, // Lautschrift anzeigen
 };
 
 let dbPromise = null;
@@ -127,6 +131,10 @@ export function cleanSettings(raw = {}) {
     direction: ['toBase', 'toTarget', 'both'].includes(s.direction) ? s.direction : 'toBase',
     typoTolerance: Boolean(s.typoTolerance),
     clozeEnabled: Boolean(s.clozeEnabled),
+    pronunciation: s.pronunciation === 'latam' ? 'latam' : 'es-ES',
+    autoSpeak: Boolean(s.autoSpeak),
+    slowSpeech: Boolean(s.slowSpeech),
+    showIpa: Boolean(s.showIpa),
   };
 }
 

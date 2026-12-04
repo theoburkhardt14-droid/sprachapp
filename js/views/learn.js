@@ -13,6 +13,8 @@ import {
 import { review, introduce, newProgress, toDateKey, MAX_PHASE } from '../srs.js';
 import { checkAnswer, displayText, normalize } from '../answer-check.js';
 import { put } from '../db.js';
+import { speak, speechAvailable, stopSpeaking } from '../speech.js';
+import { ipaFor } from '../ipa.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
@@ -151,14 +153,15 @@ function runSession(main, ctx, type) {
         'section',
         { class: 'panel card-view' },
         h('p', { class: 'eyebrow' }, 'Neues Wort'),
-        h('p', { class: 'term', lang: deck?.targetLang ?? 'es' }, displayText(card.term)),
+        termBlock(card, deck, settings),
         h('p', { class: 'translation' }, card.translations.map(displayText).join(' · ')),
-        exampleBlock(card, deck),
+        exampleBlock(card, deck, settings),
         card.note ? h('p', { class: 'note' }, card.note) : null,
         go
       )
     );
     go.focus();
+    if (settings.autoSpeak) sayTerm(card, settings);
   }
 
   function solutionsFor(item, card, cloze) {
@@ -186,7 +189,7 @@ function runSession(main, ctx, type) {
     } else if (item.direction === 'toBase') {
       prompt = [
         h('p', { class: 'eyebrow' }, directionLabel('toBase', targetLang, baseLang)),
-        h('p', { class: 'term', lang: targetLang }, displayText(card.term)),
+        termBlock(card, deck, settings),
       ];
     } else {
       prompt = [
@@ -225,6 +228,8 @@ function runSession(main, ctx, type) {
 
     mount(main, header(item), h('section', { class: 'panel card-view' }, prompt, form));
     input.focus();
+    // Vorlesen nur, wenn es die Antwort nicht verrät (Spanisch → Deutsch)
+    if (settings.autoSpeak && item.direction === 'toBase' && !cloze) sayTerm(card, settings);
   }
 
   // Lernstand ändern. Gibt den neuen Stand zurück oder null (bei Wiederholungen in derselben Runde).
@@ -327,17 +332,20 @@ function runSession(main, ctx, type) {
         h('p', { class: 'solution' }, correct ? '' : 'Richtig: ', h('strong', {}, check.expected)),
         fullHint ? h('p', { class: 'muted' }, fullHint) : null,
         others.length ? h('p', { class: 'muted small' }, `Auch richtig: ${others.join(' · ')}`) : null,
-        h('p', { class: 'muted small' }, `${displayText(card.term)} = ${card.translations.map(displayText).join(' · ')}`),
-        exampleBlock(card, deck),
+        termBlock(card, deck, settings, { compact: true }),
+        exampleBlock(card, deck, settings),
         card.note ? h('p', { class: 'note' }, card.note) : null,
         phaseMessage(before, after, correct, retryItem) ? h('p', { class: 'phase-msg' }, phaseMessage(before, after, correct, retryItem)) : null,
         h('div', { class: 'row' }, nextBtn, overrideBtn)
       )
     );
     nextBtn.focus();
+    // Bei Spanisch → Deutsch wurde das Wort schon bei der Frage vorgelesen
+    if (settings.autoSpeak && !overridden && (item.direction === 'toTarget' || item.mode === 'cloze')) sayTerm(card, settings);
   }
 
   function showSummary() {
+    stopSpeaking();
     const lines = [
       `${stats.questions} ${stats.questions === 1 ? 'Frage' : 'Fragen'} beantwortet, ${stats.firstTry} davon beim ersten Versuch richtig.`,
     ];
@@ -356,12 +364,52 @@ function runSession(main, ctx, type) {
   next();
 }
 
-function exampleBlock(card, deck) {
+// ---------- Aussprache ----------
+
+function sayText(text, settings) {
+  speak(text, { variant: settings.pronunciation, slow: settings.slowSpeech });
+}
+
+function sayTerm(card, settings) {
+  sayText(displayText(card.term), settings);
+}
+
+function speakButton(text, settings, label = 'Anhören') {
+  if (!speechAvailable()) return null;
+  return h(
+    'button',
+    { type: 'button', class: 'speak', 'aria-label': `${label}: ${text}`, onclick: () => sayText(text, settings) },
+    h('span', { 'aria-hidden': 'true', class: 'speak-icon' }),
+    label
+  );
+}
+
+// Wort mit Lautschrift und Anhören-Knopf
+function termBlock(card, deck, settings, { compact = false } = {}) {
+  const lang = deck?.targetLang ?? 'es';
+  const ipa = settings.showIpa ? ipaFor(card, lang, settings.pronunciation) : '';
+  const text = displayText(card.term);
+  return h(
+    'div',
+    { class: compact ? 'term-block compact' : 'term-block' },
+    compact
+      ? h('p', { class: 'small' }, h('span', { lang }, text), ` = ${card.translations.map(displayText).join(' · ')}`)
+      : h('p', { class: 'term', lang }, text),
+    h('div', { class: 'term-tools' },
+      ipa ? h('span', { class: 'ipa', title: 'Lautschrift' }, ipa) : null,
+      speakButton(text, settings)
+    )
+  );
+}
+
+function exampleBlock(card, deck, settings) {
   if (!card.example) return null;
+  const sentence = plainExample(card.example);
   return h(
     'div',
     { class: 'example' },
-    h('p', { lang: deck?.targetLang ?? 'es' }, plainExample(card.example)),
-    card.exampleTranslation ? h('p', { class: 'muted' }, card.exampleTranslation) : null
+    h('p', { lang: deck?.targetLang ?? 'es' }, sentence),
+    card.exampleTranslation ? h('p', { class: 'muted' }, card.exampleTranslation) : null,
+    speakButton(sentence, settings, 'Satz anhören')
   );
 }

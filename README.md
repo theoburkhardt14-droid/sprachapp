@@ -32,6 +32,13 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Die App akzeptiert auch: andere Groß- und Kleinschreibung, fehlende Akzente (mit Hinweis), mehrere richtige Übersetzungen, weggelassene Teile in Klammern wie „(el) café“ und kleine Tippfehler (abschaltbar).
 - Hat die App dich zu Unrecht als falsch gewertet, tippe auf **„Ich hatte recht“**.
 
+## Aussprache und Lautschrift
+
+- **Anhören:** Neben jedem spanischen Wort und Beispielsatz gibt es einen Knopf „Anhören“. Die App nutzt die Sprachausgabe des Browsers. In Edge sind das Microsofts Online-Stimmen, die Internet brauchen.
+- **Automatisch vorlesen** lässt sich unter *Einstellungen → Aussprache* einschalten. Die App liest nur vor, wenn das die Antwort nicht verrät.
+- **Lautschrift (IPA)** berechnet die App selbst aus der Schreibweise, für Spanien oder Lateinamerika. Bei Fremdwörtern kannst du sie im Kartenformular von Hand eintragen.
+- Keine spanische Stimme gefunden? Unter Windows: *Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen*. Auf dem iPhone: *Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen*.
+
 ## Themen und eigene Listen
 
 - Beim ersten Start wählst du **Ziel, Themen und Tempo**. Neue Wörter aus deinen Themen und eigenen Listen kommen zuerst und abwechselnd, die anderen Themen später. Ändern kannst du das unter *Einstellungen → Ziel und Themen*.
@@ -47,7 +54,7 @@ spanisch;deutsch;beispielsatz;beispiel_deutsch;notiz
 
 - Spalten mit `;` trennen. Komma und Tab erkennt die App beim Import auch.
 - Mehrere Übersetzungen in einem Feld mit `|` trennen.
-- Optional gibt es noch die Spalten `varianten` (weitere spanische Wörter) und `thema`.
+- Optional gibt es noch die Spalten `varianten` (weitere spanische Wörter), `thema` und `lautschrift`.
 - Wörter, die es in der Liste schon gibt, werden übersprungen.
 - Unter *Listen* kannst du eine Vorlage herunterladen.
 
@@ -66,6 +73,7 @@ Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und
 | `js/session.js` | Lernrunde zusammenstellen |
 | `js/db.js`, `js/backup.js` | Speicher im Browser, Export und Import |
 | `js/csv.js` | CSV lesen und schreiben |
+| `js/speech.js`, `js/ipa.js` | Vorlesen und Lautschrift |
 | `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Einstellungen |
 | `data/starter-es.js` | selbst geschriebene Startliste (100 Wörter, A1, 5 Themen) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
