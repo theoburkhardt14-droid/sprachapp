@@ -63,8 +63,8 @@ test('Startliste: eindeutige IDs, jede Karte vollständig', () => {
   }
 });
 
-test('Startliste: je 100 Wörter für A1, A2 und B1, jedes Thema gut gefüllt', () => {
-  for (const level of ['A1', 'A2', 'B1']) {
+test('Startliste: je 100 Wörter für A1 bis B2, jedes Thema gut gefüllt', () => {
+  for (const level of ['A1', 'A2', 'B1', 'B2']) {
     assert.equal(STARTER_CARDS.filter((c) => c.level === level).length, 100, level);
   }
   const topicIds = new Set(TOPICS.map((t) => t.id));
@@ -72,7 +72,7 @@ test('Startliste: je 100 Wörter für A1, A2 und B1, jedes Thema gut gefüllt', 
   for (const topic of TOPICS) {
     assert.ok(STARTER_CARDS.filter((c) => c.topics.includes(topic.id)).length >= 20, topic.id);
   }
-  // A1-Themen: 20 Wörter in A1, je 10 in A2 und B1
+  // A1-Themen: 20 Wörter in A1, je 10 in A2, B1 und B2
   for (const id of ['alltag', 'essen', 'urlaub', 'studium', 'sport']) {
     assert.equal(STARTER_CARDS.filter((c) => c.topics.includes(id) && c.level === 'A1').length, 20, id);
   }
@@ -80,13 +80,16 @@ test('Startliste: je 100 Wörter für A1, A2 und B1, jedes Thema gut gefüllt', 
 
 test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
-  assert.equal(starterCardsSince(1).length, 240);
-  assert.equal(starterCardsSince(2).length, 200);
+  assert.equal(starterCardsSince(1).length, 340);
+  assert.equal(starterCardsSince(2).length, 300);
+  assert.equal(starterCardsSince(3).length, 100);
   assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
   assert.equal(STARTER_CARDS[100].id, 'es-start-101');
   assert.equal(STARTER_CARDS[100].level, 'A2');
   assert.equal(STARTER_CARDS[299].id, 'es-start-300');
   assert.equal(STARTER_CARDS[299].level, 'B1');
+  assert.equal(STARTER_CARDS[399].id, 'es-start-400');
+  assert.equal(STARTER_CARDS[399].level, 'B2');
   // IDs aus Version 1 bleiben stabil
   assert.equal(STARTER_CARDS[0].id, 'es-start-001');
   assert.equal(STARTER_CARDS[59].term, '(la) pelota');

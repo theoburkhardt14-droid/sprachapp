@@ -43,7 +43,7 @@ function statusText(p, today) {
 
 // ---------- Übersicht ----------
 
-const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · Mittelstufe' };
+const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · Mittelstufe', B2: 'B2 · Gehobene Mittelstufe' };
 
 function showList(main, ctx) {
   const today = toDateKey();

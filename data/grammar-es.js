@@ -7,6 +7,7 @@
 import { makeLesson } from './grammar-lesson.js';
 import { A2_LESSONS } from './grammar-es-a2.js';
 import { B1_LESSONS } from './grammar-es-b1.js';
+import { B2_LESSONS } from './grammar-es-b2.js';
 
 const lesson = makeLesson('A1');
 
@@ -320,4 +321,4 @@ const A1_LESSONS = [
   ),
 ];
 
-export const GRAMMAR_LESSONS = [...A1_LESSONS, ...A2_LESSONS, ...B1_LESSONS];
+export const GRAMMAR_LESSONS = [...A1_LESSONS, ...A2_LESSONS, ...B1_LESSONS, ...B2_LESSONS];

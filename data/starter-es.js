@@ -1,5 +1,5 @@
-// Startwortschatz Spanisch (A1, A2, B1), selbst geschrieben für diese App.
-// A1 steht in dieser Datei, A2 und B1 in starter-es-a2.js und starter-es-b1.js.
+// Startwortschatz Spanisch (A1 bis B2), selbst geschrieben für diese App.
+// A1 steht in dieser Datei, die anderen Niveaus in starter-es-a2.js, -b1.js und -b2.js.
 //
 // Schreibweise:
 //   term          Spanisch. Teile in Klammern sind optional, z. B. "(la) casa".
@@ -12,8 +12,9 @@
 
 import { A2_WORDS } from './starter-es-a2.js';
 import { B1_WORDS } from './starter-es-b1.js';
+import { B2_WORDS } from './starter-es-b2.js';
 
-export const STARTER_VERSION = 3;
+export const STARTER_VERSION = 4;
 
 export const TOPICS = [
   { id: 'alltag', label: 'Alltag' },
@@ -164,7 +165,7 @@ const raw2 = [
   ['sport', '(el) tiempo libre', ['(die) Freizeit'], 'En mi {{tiempo libre}} leo mucho.', 'In meiner Freizeit lese ich viel.'],
 ];
 
-const CREATED = { 1: '2026-12-04', 2: '2026-12-05', 3: '2026-12-06' };
+const CREATED = { 1: '2026-12-04', 2: '2026-12-05', 3: '2026-12-06', 4: '2026-12-07' };
 
 function toCards(rows, startIndex, starterVersion, level) {
   return rows.map(
@@ -185,12 +186,14 @@ function toCards(rows, startIndex, starterVersion, level) {
   );
 }
 
-// IDs laufen fortlaufend weiter: A1 001–100, A2 101–200, B1 201–300.
+// IDs laufen fortlaufend weiter: A1 001–100, A2 101–200, B1 201–300, B2 301–400.
 const a1 = [...toCards(raw, 0, 1, 'A1'), ...toCards(raw2, raw.length, 2, 'A1')];
 const a2 = toCards(A2_WORDS, a1.length, 3, 'A2');
 const b1 = toCards(B1_WORDS, a1.length + a2.length, 3, 'B1');
 
-export const STARTER_CARDS = [...a1, ...a2, ...b1];
+const b2 = toCards(B2_WORDS, a1.length + a2.length + b1.length, 4, 'B2');
+
+export const STARTER_CARDS = [...a1, ...a2, ...b1, ...b2];
 
 // Karten, die seit einer bestimmten Version neu dazugekommen sind
 export function starterCardsSince(version) {
