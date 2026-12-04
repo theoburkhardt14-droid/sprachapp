@@ -5,13 +5,14 @@
 //   cards     Karten                   Schlüssel: id
 //   progress  Lernstand je Richtung    Schlüssel: [cardId, direction]
 //   kv        Einstellungen und Meta   Schlüssel: key
+//   lessonProgress  Lernstand der Grammatik-Lektionen   Schlüssel: lessonId (ab DB-Version 2)
 //
 // Wenn sich der Aufbau ändert: DB_VERSION erhöhen und in onupgradeneeded ergänzen.
 
 import { DEFAULT_INTERVALS, normalizeIntervals } from './srs.js';
 
 const DB_NAME = 'sprachapp';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS = {
@@ -42,6 +43,8 @@ export function openDb() {
         db.createObjectStore('progress', { keyPath: ['cardId', 'direction'] }).createIndex('cardId', 'cardId');
       }
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'key' });
+      // Version 2 (Etappe 4): Grammatik
+      if (!db.objectStoreNames.contains('lessonProgress')) db.createObjectStore('lessonProgress', { keyPath: 'lessonId' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -107,10 +110,10 @@ export async function deleteCard(cardId) {
 }
 
 // Alles ersetzen (für den Import eines Backups) – in einem Schritt, damit nichts halb passiert.
-export async function replaceAll({ decks, cards, progress, settings, profile }) {
+export async function replaceAll({ decks, cards, progress, settings, profile, lessonProgress = [] }) {
   const db = await openDb();
-  const tx = db.transaction(['decks', 'cards', 'progress', 'kv'], 'readwrite');
-  const stores = { decks, cards, progress };
+  const tx = db.transaction(['decks', 'cards', 'progress', 'kv', 'lessonProgress'], 'readwrite');
+  const stores = { decks, cards, progress, lessonProgress };
   for (const [name, rows] of Object.entries(stores)) {
     const os = tx.objectStore(name);
     os.clear();

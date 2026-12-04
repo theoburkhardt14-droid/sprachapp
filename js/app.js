@@ -7,11 +7,13 @@ import * as cardsView from './views/cards.js';
 import * as listsView from './views/lists.js';
 import * as settingsView from './views/settings.js';
 import * as welcomeView from './views/welcome.js';
+import * as grammarView from './views/grammar.js';
 
 const routes = {
   lernen: learnView,
   karten: cardsView,
   listen: listsView,
+  grammatik: grammarView,
   einstellungen: settingsView,
 };
 
@@ -25,14 +27,15 @@ const ctx = {
   data: null,
   // Daten neu laden, Bildschirm bleibt
   async reload() {
-    const [decks, cards, progress, settings, profile] = await Promise.all([
+    const [decks, cards, progress, settings, profile, lessonProgress] = await Promise.all([
       getAll('decks'),
       getAll('cards'),
       getAll('progress'),
       loadSettings(),
       loadProfile(),
+      getAll('lessonProgress'),
     ]);
-    ctx.data = { decks, cards, progress, settings, profile };
+    ctx.data = { decks, cards, progress, settings, profile, lessonProgress };
   },
   // Daten neu laden und aktuellen Bildschirm neu zeichnen
   async refresh() {
@@ -41,22 +44,23 @@ const ctx = {
   },
 };
 
+// "#grammatik/es-a1-gustar/ueben" → Name "grammatik", Parameter ["es-a1-gustar", "ueben"]
 function currentRoute() {
-  const name = location.hash.replace('#', '');
-  return routes[name] ? name : 'lernen';
+  const [name, ...params] = location.hash.replace('#', '').split('/').map(decodeURIComponent);
+  return routes[name] ? { name, params } : { name: 'lernen', params: [] };
 }
 
 function showRoute() {
   // Beim allerersten Start zuerst der Einstieg (ohne Menü)
   const onboarding = !ctx.data.profile;
   document.body.classList.toggle('onboarding', onboarding);
-  const name = currentRoute();
+  const { name, params } = currentRoute();
   const navName = navFor[name] ?? name;
   for (const link of document.querySelectorAll('nav a')) {
     if (link.getAttribute('href') === `#${navName}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  (onboarding ? welcomeView : routes[name]).render(main, ctx);
+  (onboarding ? welcomeView : routes[name]).render(main, ctx, params);
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }

@@ -12,11 +12,12 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 ## Technik (siehe README)
 - Reines HTML, CSS und JavaScript (ES-Module), **kein Framework, kein Build-Schritt, keine Abhängigkeiten**.
 - PWA (Manifest und `sw.js`), offline lauffähig, Daten nur lokal in IndexedDB, Export und Import als JSON.
-- Tests: `npm test` (eingebauter Test-Runner von Node). Die Logik in `js/srs.js`, `js/answer-check.js` und `js/session.js` bleibt **rein**, also ohne DOM und ohne Datenbank, damit sie testbar bleibt.
+- Tests: `npm test` (eingebauter Test-Runner von Node). Die Logik in `js/srs.js`, `js/answer-check.js`, `js/session.js` und `js/grammar.js` bleibt **rein**, also ohne DOM und ohne Datenbank, damit sie testbar bleibt.
 - Neue Bibliotheken nur nach Rückfrage. Keine Tracker.
 - Datenmodell sprachunabhängig halten (`targetLang` und `baseLang` am Deck). Bei Schemaänderungen `DB_VERSION` in `js/db.js` erhöhen und eine Migration schreiben.
 - Neue Dateien in `FILES` in `sw.js` eintragen und `CACHE_VERSION` erhöhen. `tests/pwa.test.js` prüft das.
 - Startliste (`data/starter-es.js`): Neue Wörter nur als neuen Block unten anhängen und `STARTER_VERSION` erhöhen. IDs bestehender Karten nie ändern. `syncStarter` rüstet bestehende Nutzer nach.
+- Grammatik (`data/grammar-es.js`): Lückentext mit `{{antwort|variante}}`. Lektions-IDs nie ändern, der Lernstand liegt im Store `lessonProgress` (keyPath `lessonId`). Grammatik prüft ohne Tippfehler-Toleranz, Bestehen ab 80 %.
 - CSV: Semikolon als Trenner, mehrere Werte in einem Feld mit `|` (siehe `js/csv.js`).
 - Einstellungen immer mit `{ ...ctx.data.settings, ...neu }` speichern, sonst gehen andere Werte verloren.
 - Aussprache: `js/speech.js` (Browser-Sprachausgabe), Lautschrift `js/ipa.js` (Regeln, getestet in `tests/ipa.test.js`). Nie vorlesen, wenn es die Antwort verrät.

@@ -57,14 +57,15 @@ export function mount(container, ...children) {
   container.replaceChildren(...children.flat(Infinity).filter(Boolean));
 }
 
-// Datum "2026-12-05" freundlich anzeigen: "morgen", "Fr., 5. Dez."
+// Datum "2026-12-05" freundlich anzeigen: "morgen", "Sa., 5. Dezember"
 export function formatDue(dateKey, today) {
   if (!dateKey) return '–';
   if (dateKey <= today) return 'heute';
   const diff = Math.round((Date.parse(dateKey) - Date.parse(today)) / 86400000);
   if (diff === 1) return 'morgen';
   const date = new Date(`${dateKey}T12:00:00`);
-  return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+  // Monat ausgeschrieben, damit kein Punkt am Ende steht ("7. Dez." + "." wäre doppelt)
+  return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
 }
 
 export const LANG_NAMES = { es: 'Spanisch', de: 'Deutsch', en: 'Englisch', fr: 'Französisch', it: 'Italienisch' };

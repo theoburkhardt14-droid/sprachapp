@@ -39,6 +39,13 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - **Lautschrift (IPA)** berechnet die App selbst aus der Schreibweise, für Spanien oder Lateinamerika. Bei Fremdwörtern kannst du sie im Kartenformular von Hand eintragen.
 - Keine spanische Stimme gefunden? Unter Windows: *Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen*. Auf dem iPhone: *Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen*.
 
+## Grammatik
+
+- Unter **Grammatik** gibt es 8 kurze A1-Lektionen: Artikel, Plural, Adjektive, Präsens, ser/estar, tener/ir/hacer, hay/estar und gustar.
+- Jede Lektion hat eine Erklärung mit Tabellen und Beispielen und 10 Lückentext-Übungen zum Tippen. Falsche Antworten kommen in derselben Runde noch einmal.
+- Mit **80 % oder mehr** in der ersten Runde kommt die Lektion in den Karteikasten (Phase 1). Ab dann meldet sie sich auf der Seite *Lernen* zur Wiederholung mit 5 Übungen und folgt denselben Abständen wie die Vokabeln.
+- Grammatik ist bei den Endungen streng (keine Tippfehler-Toleranz), fehlende Akzente gelten aber als richtig, mit Hinweis.
+
 ## Themen und eigene Listen
 
 - Beim ersten Start wählst du **Ziel, Themen und Tempo**. Neue Wörter aus deinen Themen und eigenen Listen kommen zuerst und abwechselnd, die anderen Themen später. Ändern kannst du das unter *Einstellungen → Ziel und Themen*.
@@ -74,7 +81,9 @@ Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und
 | `js/db.js`, `js/backup.js` | Speicher im Browser, Export und Import |
 | `js/csv.js` | CSV lesen und schreiben |
 | `js/speech.js`, `js/ipa.js` | Vorlesen und Lautschrift |
-| `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Einstellungen |
+| `js/grammar.js` | Grammatik-Übungen prüfen und Lektionen im Karteikasten führen |
+| `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Grammatik, Einstellungen |
 | `data/starter-es.js` | selbst geschriebene Startliste (100 Wörter, A1, 5 Themen) |
+| `data/grammar-es.js` | selbst geschriebene Grammatik-Lektionen (8 Lektionen, A1) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
 | `tests/` | automatische Tests |

@@ -15,6 +15,8 @@ import { checkAnswer, displayText, normalize } from '../answer-check.js';
 import { put } from '../db.js';
 import { speak, speechAvailable, stopSpeaking } from '../speech.js';
 import { ipaFor } from '../ipa.js';
+import { dueLessons } from '../grammar.js';
+import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
@@ -79,10 +81,23 @@ function showOverview(main, ctx) {
     ];
   }
 
+  // Fällige Grammatik-Lektionen
+  const lessonsDue = dueLessons(GRAMMAR_LESSONS, data.lessonProgress ?? [], today);
+  const grammarPanel = lessonsDue.length
+    ? h('section', { class: 'panel' },
+        h('h2', {}, 'Grammatik wiederholen'),
+        h('ul', { class: 'due-lessons' },
+          lessonsDue.map((l) => h('li', {}, h('a', { class: 'button secondary', href: `#grammatik/${l.id}/wiederholen` }, l.title)))
+        ),
+        h('p', { class: 'muted small' }, 'Je 5 kurze Aufgaben.')
+      )
+    : null;
+
   mount(
     main,
     h('h1', {}, 'Lernen'),
     h('section', { class: 'panel' }, startArea),
+    grammarPanel,
     h('section', { class: 'panel' }, h('h2', {}, 'Dein Karteikasten'), phaseList, h('p', { class: 'muted small' }, `Abfrage: ${directionLabel(data.settings.direction === 'both' ? 'toBase' : data.settings.direction)}${data.settings.direction === 'both' ? ' und umgekehrt' : ''} · ändern unter Einstellungen`)),
     s.learned > 0
       ? h(

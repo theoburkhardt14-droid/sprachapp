@@ -6,12 +6,13 @@ export const BACKUP_FORMAT = 'sprachapp-backup';
 export const BACKUP_VERSION = 1;
 
 export async function createBackup(now = new Date()) {
-  const [decks, cards, progress, settings, profile] = await Promise.all([
+  const [decks, cards, progress, settings, profile, lessonProgress] = await Promise.all([
     getAll('decks'),
     getAll('cards'),
     getAll('progress'),
     loadSettings(),
     loadProfile(),
+    getAll('lessonProgress'),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -22,6 +23,7 @@ export async function createBackup(now = new Date()) {
     progress,
     settings,
     profile,
+    lessonProgress,
   };
 }
 
@@ -63,6 +65,10 @@ export function validateBackup(data) {
     progress: data.progress,
     settings: cleanSettings(data.settings),
     profile: data.profile && Array.isArray(data.profile.topics) ? data.profile : null,
+    // Ältere Sicherungen (vor Etappe 4) haben noch keinen Grammatik-Lernstand
+    lessonProgress: Array.isArray(data.lessonProgress)
+      ? data.lessonProgress.filter((p) => p && typeof p.lessonId === 'string')
+      : [],
   };
 }
 

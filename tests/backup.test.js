@@ -22,6 +22,12 @@ test('gültige Sicherung wird angenommen, Einstellungen werden bereinigt', () =>
   assert.deepEqual(clean.settings.intervals, [1, 3, 7, 21, 60, 180]);
 });
 
+test('Grammatik-Lernstand: alte Sicherungen ohne, neue mit', () => {
+  assert.deepEqual(validateBackup(valid).lessonProgress, []);
+  const withLessons = { ...valid, lessonProgress: [{ lessonId: 'es-a1-gustar', phase: 2 }, { kaputt: true }] };
+  assert.deepEqual(validateBackup(withLessons).lessonProgress, [{ lessonId: 'es-a1-gustar', phase: 2 }]);
+});
+
 test('fremde oder kaputte Dateien werden abgelehnt', () => {
   assert.throws(() => validateBackup(null), /keine Sicherung/);
   assert.throws(() => validateBackup({ format: 'x' }), /keine Sicherung/);
