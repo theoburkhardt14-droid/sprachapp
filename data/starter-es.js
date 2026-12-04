@@ -1,4 +1,5 @@
-// Startwortschatz Spanisch (A1), selbst geschrieben für diese App.
+// Startwortschatz Spanisch (A1, A2, B1), selbst geschrieben für diese App.
+// A1 steht in dieser Datei, A2 und B1 in starter-es-a2.js und starter-es-b1.js.
 //
 // Schreibweise:
 //   term          Spanisch. Teile in Klammern sind optional, z. B. "(la) casa".
@@ -9,7 +10,10 @@
 // Neue Wörter immer in einem NEUEN Block unten anhängen und STARTER_VERSION erhöhen.
 // So bekommen bestehende Nutzer die neuen Wörter dazu, ohne dass sich IDs ändern.
 
-export const STARTER_VERSION = 2;
+import { A2_WORDS } from './starter-es-a2.js';
+import { B1_WORDS } from './starter-es-b1.js';
+
+export const STARTER_VERSION = 3;
 
 export const TOPICS = [
   { id: 'alltag', label: 'Alltag' },
@@ -17,6 +21,11 @@ export const TOPICS = [
   { id: 'urlaub', label: 'Reisen & Urlaub' },
   { id: 'studium', label: 'Studium & Auslandssemester' },
   { id: 'sport', label: 'Sport & Freizeit' },
+  // ab Version 3 (A2 und B1)
+  { id: 'arbeit', label: 'Arbeit & Beruf' },
+  { id: 'gesundheit', label: 'Gesundheit & Körper' },
+  { id: 'wohnen', label: 'Wohnen & Haushalt' },
+  { id: 'gefuehle', label: 'Gefühle & Beziehungen' },
 ];
 
 export const STARTER_DECK = {
@@ -155,7 +164,9 @@ const raw2 = [
   ['sport', '(el) tiempo libre', ['(die) Freizeit'], 'En mi {{tiempo libre}} leo mucho.', 'In meiner Freizeit lese ich viel.'],
 ];
 
-function toCards(rows, startIndex, starterVersion) {
+const CREATED = { 1: '2026-12-04', 2: '2026-12-05', 3: '2026-12-06' };
+
+function toCards(rows, startIndex, starterVersion, level) {
   return rows.map(
     ([topic, term, translations, example, exampleTranslation, note = '', alternatives = []], i) => ({
       id: `es-start-${String(startIndex + i + 1).padStart(3, '0')}`,
@@ -167,14 +178,19 @@ function toCards(rows, startIndex, starterVersion) {
       exampleTranslation,
       note,
       topics: [topic],
-      level: 'A1',
+      level,
       starterVersion,
-      createdAt: starterVersion === 1 ? '2026-12-04' : '2026-12-05',
+      createdAt: CREATED[starterVersion],
     })
   );
 }
 
-export const STARTER_CARDS = [...toCards(raw, 0, 1), ...toCards(raw2, raw.length, 2)];
+// IDs laufen fortlaufend weiter: A1 001–100, A2 101–200, B1 201–300.
+const a1 = [...toCards(raw, 0, 1, 'A1'), ...toCards(raw2, raw.length, 2, 'A1')];
+const a2 = toCards(A2_WORDS, a1.length, 3, 'A2');
+const b1 = toCards(B1_WORDS, a1.length + a2.length, 3, 'B1');
+
+export const STARTER_CARDS = [...a1, ...a2, ...b1];
 
 // Karten, die seit einer bestimmten Version neu dazugekommen sind
 export function starterCardsSince(version) {

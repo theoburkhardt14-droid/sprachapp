@@ -1,30 +1,16 @@
-// Grammatik-Lektionen Spanisch (A1), selbst geschrieben für diese App.
-//
-// Aufbau einer Lektion:
-//   blocks     Erklärung: { type: 'text' | 'table' | 'examples' | 'tip', ... }
-//   exercises  Übungen: Satz mit Lücke {{Antwort}}. Mehrere richtige Antworten: {{a|b}}
-//              hint = Hinweis in Klammern, explain = kurze Begründung nach der Antwort
+// Grammatik-Lektionen Spanisch, selbst geschrieben für diese App.
+// Diese Datei enthält A1 und fügt alle Niveaus zusammen.
+// Schreibweise der Lektionen: siehe grammar-lesson.js
 //
 // Neue Lektionen unten anhängen. IDs nie ändern, sonst geht der Lernstand verloren.
 
-const lesson = (id, order, title, summary, blocks, exercises) => ({
-  id,
-  order,
-  lang: 'es',
-  level: 'A1',
-  title,
-  summary,
-  blocks,
-  exercises: exercises.map(([sentence, hint, translation, explain = ''], i) => ({
-    id: `${id}-${i + 1}`,
-    sentence,
-    hint,
-    translation,
-    explain,
-  })),
-});
+import { makeLesson } from './grammar-lesson.js';
+import { A2_LESSONS } from './grammar-es-a2.js';
+import { B1_LESSONS } from './grammar-es-b1.js';
 
-export const GRAMMAR_LESSONS = [
+const lesson = makeLesson('A1');
+
+const A1_LESSONS = [
   lesson(
     'es-a1-articulos',
     1,
@@ -333,3 +319,5 @@ export const GRAMMAR_LESSONS = [
     ]
   ),
 ];
+
+export const GRAMMAR_LESSONS = [...A1_LESSONS, ...A2_LESSONS, ...B1_LESSONS];

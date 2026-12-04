@@ -16,8 +16,9 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 - Neue Bibliotheken nur nach Rückfrage. Keine Tracker.
 - Datenmodell sprachunabhängig halten (`targetLang` und `baseLang` am Deck). Bei Schemaänderungen `DB_VERSION` in `js/db.js` erhöhen und eine Migration schreiben.
 - Neue Dateien in `FILES` in `sw.js` eintragen und `CACHE_VERSION` erhöhen. `tests/pwa.test.js` prüft das.
-- Startliste (`data/starter-es.js`): Neue Wörter nur als neuen Block unten anhängen und `STARTER_VERSION` erhöhen. IDs bestehender Karten nie ändern. `syncStarter` rüstet bestehende Nutzer nach.
-- Grammatik (`data/grammar-es.js`): Lückentext mit `{{antwort|variante}}`. Lektions-IDs nie ändern, der Lernstand liegt im Store `lessonProgress` (keyPath `lessonId`). Grammatik prüft ohne Tippfehler-Toleranz, Bestehen ab 80 %.
+- Startliste (`data/starter-es.js`): Neue Wörter nur als neuen Block unten anhängen und `STARTER_VERSION` erhöhen. IDs bestehender Karten nie ändern. `syncStarter` rüstet bestehende Nutzer nach. A2 und B1 stehen in `starter-es-a2.js` und `starter-es-b1.js`. Die Lücke im Beispielsatz muss genau das Wort sein (Test prüft das).
+- Niveau-Stufen (`levelGate` in `js/session.js`): Neue Wörter eines Niveaus erst, wenn alle Wörter des Niveaus davor Phase 4 erreicht haben. Wörter ohne Niveau sind nie gesperrt. Grammatik-Lektionen sind nicht gesperrt.
+- Grammatik (`data/grammar-es.js`, je Niveau eine eigene Datei, Bauplan in `grammar-lesson.js`): Lückentext mit `{{antwort|variante}}`. Lektions-IDs nie ändern, der Lernstand liegt im Store `lessonProgress` (keyPath `lessonId`). Grammatik prüft ohne Tippfehler-Toleranz, Bestehen ab 80 %.
 - Fortschritt und Tagesziel (`js/progress.js`): Store `activity` (keyPath `date`, ab DB-Version 3) zählt Antworten je Tag über `logAnswer`. Niveau-Fortschritt zählt Phasen anteilig. Keine Serien, keine Hinweise auf verpasste Tage.
 - CSV: Semikolon als Trenner, mehrere Werte in einem Feld mit `|` (siehe `js/csv.js`).
 - Einstellungen immer mit `{ ...ctx.data.settings, ...neu }` speichern, sonst gehen andere Werte verloren.

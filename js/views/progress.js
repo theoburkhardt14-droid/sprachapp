@@ -89,7 +89,7 @@ export function render(main, ctx) {
           )
         )
       ),
-      h('p', { class: 'muted small' }, 'Jedes Niveau ist ein Sechstel des Weges. Inhalte für A2 bis C2 kommen nach und nach dazu.')
+      h('p', { class: 'muted small' }, 'Jedes Niveau ist ein Sechstel des Weges. Neue A2-Wörter kommen, wenn alle A1-Wörter Phase 4 erreicht haben, B1 genauso nach A2.')
     ),
     h('section', { class: 'panel' },
       h('h2', {}, 'Insgesamt'),

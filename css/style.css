@@ -261,6 +261,7 @@ legend { font-weight: 600; margin-bottom: 4px; }
 
 a.button { text-decoration: none; }
 .lesson-row { text-decoration: none; }
+.level-heading { margin: 24px 4px 10px; color: var(--muted); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .due-badge { color: var(--accent); font-weight: 600; }
 .lesson p { line-height: 1.6; }
 .table-wrap { overflow-x: auto; margin: 4px 0 16px; }

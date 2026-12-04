@@ -4,7 +4,7 @@
 // Ohne Internet liefert er die Kopie aus.
 // Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
 
-const CACHE_VERSION = 'sprachapp-v5';
+const CACHE_VERSION = 'sprachapp-v6';
 
 const FILES = [
   './',
@@ -31,7 +31,12 @@ const FILES = [
   './js/views/grammar.js',
   './js/views/progress.js',
   './data/starter-es.js',
+  './data/starter-es-a2.js',
+  './data/starter-es-b1.js',
   './data/grammar-es.js',
+  './data/grammar-es-a2.js',
+  './data/grammar-es-b1.js',
+  './data/grammar-lesson.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

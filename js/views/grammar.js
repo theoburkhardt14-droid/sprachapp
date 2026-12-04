@@ -43,29 +43,39 @@ function statusText(p, today) {
 
 // ---------- Übersicht ----------
 
+const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · Mittelstufe' };
+
 function showList(main, ctx) {
   const today = toDateKey();
+  const levels = [...new Set(GRAMMAR_LESSONS.map((l) => l.level))];
   mount(
     main,
     h('h1', {}, 'Grammatik'),
-    h('p', { class: 'muted' }, 'Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen.'),
-    h('ul', { class: 'card-list' },
-      GRAMMAR_LESSONS.map((lesson) => {
-        const p = progressOf(ctx, lesson.id);
-        return h('li', {},
-          h('a', { class: 'card-row lesson-row', href: `#grammatik/${lesson.id}` },
-            h('span', { class: 'card-row-main' },
-              h('strong', {}, `${lesson.order}. ${lesson.title}`),
-              h('span', { class: 'muted small' }, lesson.summary)
-            ),
-            h('span', { class: 'card-row-status small' },
-              h('span', { class: isDue(p, today) ? 'due-badge' : '' }, isDue(p, today) ? 'heute wiederholen' : statusText(p, today)),
-              p?.bestScore ? h('span', {}, `bestes Ergebnis ${p.bestScore} %`) : null
-            )
+    h('p', { class: 'muted' }, 'Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen. Du kannst jede Lektion jederzeit öffnen.'),
+    levels.map((level) => [
+      h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ?? level),
+      lessonList(ctx, GRAMMAR_LESSONS.filter((l) => l.level === level), today),
+    ])
+  );
+}
+
+function lessonList(ctx, lessons, today) {
+  return h('ul', { class: 'card-list' },
+    lessons.map((lesson) => {
+      const p = progressOf(ctx, lesson.id);
+      return h('li', {},
+        h('a', { class: 'card-row lesson-row', href: `#grammatik/${lesson.id}` },
+          h('span', { class: 'card-row-main' },
+            h('strong', {}, `${lesson.order}. ${lesson.title}`),
+            h('span', { class: 'muted small' }, lesson.summary)
+          ),
+          h('span', { class: 'card-row-status small' },
+            h('span', { class: isDue(p, today) ? 'due-badge' : '' }, isDue(p, today) ? 'heute wiederholen' : statusText(p, today)),
+            p?.bestScore ? h('span', {}, `bestes Ergebnis ${p.bestScore} %`) : null
           )
-        );
-      })
-    )
+        )
+      );
+    })
   );
 }
 

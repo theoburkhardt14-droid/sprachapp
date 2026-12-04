@@ -9,6 +9,8 @@ import {
   plainExample,
   progressKey,
   activeDirections,
+  levelGate,
+  LEVEL_GATE_PHASE,
 } from '../session.js';
 import { review, introduce, newProgress, toDateKey, MAX_PHASE } from '../srs.js';
 import { checkAnswer, displayText, normalize } from '../answer-check.js';
@@ -82,6 +84,12 @@ function showOverview(main, ctx) {
     ];
   }
 
+  // Wann das nächste Niveau startet
+  const gate = levelGate(data);
+  const gateNote = gate.next
+    ? h('p', { class: 'muted small' }, `Neue ${gate.next}-Wörter kommen, sobald alle ${gate.level}-Wörter Phase ${LEVEL_GATE_PHASE} erreicht haben: ${gate.ready} von ${gate.total}.`)
+    : null;
+
   // Fällige Grammatik-Lektionen
   const lessonsDue = dueLessons(GRAMMAR_LESSONS, data.lessonProgress ?? [], today);
   const grammarPanel = lessonsDue.length
@@ -97,7 +105,7 @@ function showOverview(main, ctx) {
   mount(
     main,
     h('h1', {}, 'Lernen'),
-    h('section', { class: 'panel' }, startArea),
+    h('section', { class: 'panel' }, startArea, gateNote),
     data.settings.dailyGoal ? goalPanel(data, today) : null,
     grammarPanel,
     h('section', { class: 'panel' }, h('h2', {}, 'Dein Karteikasten'), phaseList, h('p', { class: 'muted small' }, `Abfrage: ${directionLabel(data.settings.direction === 'both' ? 'toBase' : data.settings.direction)}${data.settings.direction === 'both' ? ' und umgekehrt' : ''} · ändern unter Einstellungen`)),

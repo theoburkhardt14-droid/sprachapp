@@ -99,12 +99,58 @@ export function orderNewCards(cards, { decks = [], profile = null } = {}) {
   return [...roundRobin(active.filter(isPreferred)), ...roundRobin(active.filter((c) => !isPreferred(c)))];
 }
 
+// ---------- Niveau-Stufen ----------
+//
+// Neue Wörter eines Niveaus kommen erst, wenn alle Wörter des Niveaus davor
+// mindestens Phase 4 erreicht haben (also die ersten drei Phasen geschafft sind).
+// So lernt man nicht zu viele neue Wörter auf einmal.
+// Wörter ohne Niveau (eigene Listen) sind nie gesperrt.
+
+export const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const LEVEL_GATE_PHASE = 4;
+
+// Ergebnis: { level, ready, total, next }
+//   level  höchstes Niveau, aus dem gerade neue Wörter kommen dürfen (null = keine Niveau-Inhalte)
+//   ready  wie viele Wörter dieses Niveaus schon Phase 4 erreicht haben, total = alle des Niveaus
+//   next   das nächste Niveau mit Inhalten, das danach freigeschaltet wird (oder null)
+export function levelGate({ cards, progress, settings, decks = [] }) {
+  const directions = activeDirections(settings.direction);
+  const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
+  const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
+  const isReady = (card) =>
+    directions.every((d) => {
+      const p = byKey.get(progressKey(card.id, d));
+      return p && (p.learned || p.phase >= LEVEL_GATE_PHASE);
+    });
+
+  const levels = LEVEL_ORDER.map((level) => ({
+    level,
+    cards: cards.filter((c) => c.level === level && !paused.has(c.deckId)),
+  })).filter((l) => l.cards.length > 0);
+  if (!levels.length) return { level: null, ready: 0, total: 0, next: null };
+
+  for (let i = 0; i < levels.length; i++) {
+    const { level, cards: levelCards } = levels[i];
+    const ready = levelCards.filter(isReady).length;
+    if (ready < levelCards.length || i === levels.length - 1) {
+      return { level, ready, total: levelCards.length, next: levels[i + 1]?.level ?? null };
+    }
+  }
+}
+
+// Darf diese Karte schon als neue Karte kommen?
+export function isUnlocked(card, gate) {
+  if (!LEVEL_ORDER.includes(card.level) || !gate.level) return true;
+  return LEVEL_ORDER.indexOf(card.level) <= LEVEL_ORDER.indexOf(gate.level);
+}
+
 // Hauptfunktion: fällige Karten zuerst, danach eine kleine Portion neuer Karten.
 export function buildSession({ cards, progress, settings, today, decks = [], profile = null, random = Math.random }) {
   const directions = activeDirections(settings.direction);
   const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
   // Ausgeschaltete Listen pausieren komplett (auch fällige Karten warten)
   const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
+  const gate = levelGate({ cards, progress, settings, decks });
 
   const due = [];
   const newCards = [];
@@ -116,7 +162,7 @@ export function buildSession({ cards, progress, settings, today, decks = [], pro
       if (!p || p.phase < 1) isNewCard = true;
       else if (isDue(p, today)) due.push({ card, direction, p });
     }
-    if (isNewCard) newCards.push(card);
+    if (isNewCard && isUnlocked(card, gate)) newCards.push(card);
   }
 
   // Am längsten überfällig zuerst, bei Gleichstand niedrige Phase zuerst.

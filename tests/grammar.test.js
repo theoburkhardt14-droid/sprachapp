@@ -19,12 +19,19 @@ const IV = [1, 3, 7, 21, 60, 180];
 
 // ---------- Inhalte ----------
 
-test('Lektionen: 8 Stück, eindeutige IDs, jede mit Erklärung und 10 Übungen', () => {
-  assert.equal(GRAMMAR_LESSONS.length, 8);
+test('Lektionen: je 8 für A1, A2 und B1, eindeutige IDs, jede mit Erklärung und 10 Übungen', () => {
+  assert.equal(GRAMMAR_LESSONS.length, 24);
+  for (const level of ['A1', 'A2', 'B1']) {
+    const ofLevel = GRAMMAR_LESSONS.filter((l) => l.level === level);
+    assert.deepEqual(ofLevel.map((l) => l.order), [1, 2, 3, 4, 5, 6, 7, 8], level);
+  }
   const lessonIds = new Set(GRAMMAR_LESSONS.map((l) => l.id));
   const exerciseIds = new Set(GRAMMAR_LESSONS.flatMap((l) => l.exercises.map((e) => e.id)));
-  assert.equal(lessonIds.size, 8);
-  assert.equal(exerciseIds.size, 80);
+  assert.equal(lessonIds.size, 24);
+  assert.equal(exerciseIds.size, 240);
+  // IDs der A1-Lektionen bleiben stabil (Lernstand hängt daran)
+  assert.equal(GRAMMAR_LESSONS[0].id, 'es-a1-articulos');
+  assert.equal(GRAMMAR_LESSONS[7].id, 'es-a1-gustar');
   for (const l of GRAMMAR_LESSONS) {
     assert.ok(l.blocks.length > 0, l.id);
     assert.equal(l.exercises.length, 10, l.id);

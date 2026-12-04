@@ -9,6 +9,8 @@ import {
   plainExample,
   activeDirections,
   orderNewCards,
+  levelGate,
+  isUnlocked,
 } from '../js/session.js';
 import { newProgress } from '../js/srs.js';
 
@@ -233,4 +235,56 @@ test('parseCloze und plainExample', () => {
   assert.equal(parseCloze('Leer {{ }}.'), null);
   assert.equal(parseCloze(undefined), null);
   assert.equal(plainExample('Quiero un {{café}}.'), 'Quiero un café.');
+});
+
+// ---------- Niveau-Stufen ----------
+
+const leveled = [
+  { id: 'a1-1', level: 'A1', term: 'uno', translations: ['eins'] },
+  { id: 'a1-2', level: 'A1', term: 'dos', translations: ['zwei'] },
+  { id: 'a2-1', level: 'A2', term: 'tres', translations: ['drei'] },
+  { id: 'b1-1', level: 'B1', term: 'cuatro', translations: ['vier'] },
+  { id: 'own', level: '', term: 'cinco', translations: ['fünf'] },
+];
+const big = { ...settings, newPerSession: 10 };
+const newIds = (items) => items.filter((it) => it.kind === 'new').map((it) => it.cardId);
+
+test('Niveau-Stufe: am Anfang nur A1 und eigene Wörter', () => {
+  const gate = levelGate({ cards: leveled, progress: [], settings: big });
+  assert.deepEqual(gate, { level: 'A1', ready: 0, total: 2, next: 'A2' });
+  const items = buildSession({ cards: leveled, progress: [], settings: big, today: TODAY, random: never });
+  assert.deepEqual(newIds(items).sort(), ['a1-1', 'a1-2', 'own']);
+});
+
+test('Niveau-Stufe: A2 erst, wenn alle A1-Wörter Phase 4 erreicht haben', () => {
+  const almost = [prog('a1-1', 'toBase', 4, '2026-12-30'), prog('a1-2', 'toBase', 3, '2026-12-30')];
+  assert.equal(levelGate({ cards: leveled, progress: almost, settings: big }).ready, 1);
+  assert.ok(!newIds(buildSession({ cards: leveled, progress: almost, settings: big, today: TODAY, random: never })).includes('a2-1'));
+
+  const done = [prog('a1-1', 'toBase', 4, '2026-12-30'), prog('a1-2', 'toBase', 6, null, true)];
+  const gate = levelGate({ cards: leveled, progress: done, settings: big });
+  assert.deepEqual(gate, { level: 'A2', ready: 0, total: 1, next: 'B1' });
+  const ids = newIds(buildSession({ cards: leveled, progress: done, settings: big, today: TODAY, random: never }));
+  assert.ok(ids.includes('a2-1'));
+  assert.ok(!ids.includes('b1-1'), 'B1 bleibt noch gesperrt');
+});
+
+test('Niveau-Stufe: bei beiden Richtungen zählen beide', () => {
+  const both = { ...big, direction: 'both' };
+  const progress = [
+    prog('a1-1', 'toBase', 4, '2026-12-30'), prog('a1-1', 'toTarget', 2, '2026-12-30'),
+    prog('a1-2', 'toBase', 5, '2026-12-30'), prog('a1-2', 'toTarget', 4, '2026-12-30'),
+  ];
+  assert.equal(levelGate({ cards: leveled, progress, settings: both }).level, 'A1');
+});
+
+test('Niveau-Stufe: ausgeschaltete Listen zählen nicht, letztes Niveau bleibt offen', () => {
+  const decks = [{ id: 'start', active: false }];
+  const cards = leveled.map((c) => (c.level === 'A1' ? { ...c, deckId: 'start' } : c));
+  assert.equal(levelGate({ cards, progress: [], settings: big, decks }).level, 'A2');
+  const allReady = leveled.filter((c) => c.level).map((c) => prog(c.id, 'toBase', 4, '2026-12-30'));
+  assert.deepEqual(levelGate({ cards: leveled, progress: allReady, settings: big }), { level: 'B1', ready: 1, total: 1, next: null });
+  assert.equal(levelGate({ cards: [leveled[4]], progress: [], settings: big }).level, null);
+  assert.equal(isUnlocked({ level: 'C2' }, { level: null }), true);
+  assert.equal(isUnlocked({ level: '' }, { level: 'A1' }), true);
 });
