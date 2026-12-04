@@ -64,7 +64,7 @@ test('Startliste: eindeutige IDs, jede Karte vollständig', () => {
 });
 
 test('Startliste: Wörter je Niveau, jedes Thema gut gefüllt', () => {
-  const expected = { A1: 500, A2: 500, B1: 100, B2: 100 };
+  const expected = { A1: 500, A2: 500, B1: 500, B2: 100 };
   for (const [level, count] of Object.entries(expected)) {
     assert.equal(STARTER_CARDS.filter((c) => c.level === level).length, count, level);
   }
@@ -81,17 +81,20 @@ test('Startliste: Wörter je Niveau, jedes Thema gut gefüllt', () => {
 
 test('Startliste: Versionen für Nachrüstung, IDs fortlaufend', () => {
   assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
-  assert.equal(starterCardsSince(1).length, 1140);
-  assert.equal(starterCardsSince(2).length, 1100);
-  assert.equal(starterCardsSince(3).length, 900);
-  assert.equal(starterCardsSince(4).length, 800);
-  assert.equal(starterCardsSince(5).length, 400);
+  assert.equal(starterCardsSince(1).length, 1540);
+  assert.equal(starterCardsSince(2).length, 1500);
+  assert.equal(starterCardsSince(3).length, 1300);
+  assert.equal(starterCardsSince(4).length, 1200);
+  assert.equal(starterCardsSince(5).length, 800);
+  assert.equal(starterCardsSince(6).length, 400);
   assert.equal(STARTER_CARDS[400].id, 'es-start-401');
   assert.equal(STARTER_CARDS[400].level, 'A1');
   assert.equal(STARTER_CARDS[799].id, 'es-start-800');
   assert.equal(STARTER_CARDS[800].id, 'es-start-801');
   assert.equal(STARTER_CARDS[800].level, 'A2');
   assert.equal(STARTER_CARDS[1199].id, 'es-start-1200');
+  assert.equal(STARTER_CARDS[1200].level, 'B1');
+  assert.equal(STARTER_CARDS[1599].id, 'es-start-1600');
   assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
   assert.equal(STARTER_CARDS[100].id, 'es-start-101');
   assert.equal(STARTER_CARDS[100].level, 'A2');
