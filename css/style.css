@@ -217,6 +217,10 @@ legend { font-weight: 600; margin-bottom: 4px; }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
+  /* gleicher Innenabstand für Knöpfe (Karten) und Links (Lektionen) */
+  padding: 12px 18px;
+  min-height: 48px;
+  border-radius: 10px;
 }
 .card-row-main { display: flex; flex-direction: column; }
 .card-row-status { display: flex; flex-direction: column; color: var(--muted); text-align: right; }
