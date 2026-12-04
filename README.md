@@ -32,6 +32,25 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Die App akzeptiert auch: andere Groß- und Kleinschreibung, fehlende Akzente (mit Hinweis), mehrere richtige Übersetzungen, weggelassene Teile in Klammern wie „(el) café“ und kleine Tippfehler (abschaltbar).
 - Hat die App dich zu Unrecht als falsch gewertet, tippe auf **„Ich hatte recht“**.
 
+## Themen und eigene Listen
+
+- Beim ersten Start wählst du **Ziel, Themen und Tempo**. Neue Wörter aus deinen Themen und eigenen Listen kommen zuerst und abwechselnd, die anderen Themen später. Ändern kannst du das unter *Einstellungen → Ziel und Themen*.
+- Unter *Karten → Listen und CSV-Import* legst du eigene Listen an. Dort kannst du Listen auch **pausieren**: Sie kommen dann beim Lernen nicht dran, ihr Lernstand bleibt aber erhalten.
+
+### CSV-Format (für Excel)
+
+```
+spanisch;deutsch;beispielsatz;beispiel_deutsch;notiz
+(el) perro;(der) Hund;Mi {{perro}} es negro.;Mein Hund ist schwarz.;weiblich: la perra
+(la) casa;(das) Haus | (das) Zuhause;;;
+```
+
+- Spalten mit `;` trennen. Komma und Tab erkennt die App beim Import auch.
+- Mehrere Übersetzungen in einem Feld mit `|` trennen.
+- Optional gibt es noch die Spalten `varianten` (weitere spanische Wörter) und `thema`.
+- Wörter, die es in der Liste schon gibt, werden übersprungen.
+- Unter *Listen* kannst du eine Vorlage herunterladen.
+
 ## Aufs iPhone (später)
 
 Das iPhone braucht für eine PWA eine HTTPS-Adresse. Geplant ist **GitHub Pages**, das ist kostenlos. Danach öffnest du die Seite in Safari und wählst **Teilen → Zum Home-Bildschirm**.
@@ -46,7 +65,8 @@ Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und
 | `js/answer-check.js` | Antwortprüfung und Tippfehler-Toleranz |
 | `js/session.js` | Lernrunde zusammenstellen |
 | `js/db.js`, `js/backup.js` | Speicher im Browser, Export und Import |
-| `js/views/` | Bildschirme: Lernen, Karten, Einstellungen |
-| `data/starter-es.js` | selbst geschriebene Startliste (60 Wörter, A1) |
+| `js/csv.js` | CSV lesen und schreiben |
+| `js/views/` | Bildschirme: Einstieg, Lernen, Karten, Listen, Einstellungen |
+| `data/starter-es.js` | selbst geschriebene Startliste (100 Wörter, A1, 5 Themen) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
 | `tests/` | automatische Tests |

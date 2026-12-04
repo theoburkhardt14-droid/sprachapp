@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateBackup, BACKUP_FORMAT } from '../js/backup.js';
-import { STARTER_CARDS, STARTER_DECK } from '../data/starter-es.js';
+import { STARTER_CARDS, STARTER_DECK, STARTER_VERSION, TOPICS, starterCardsSince } from '../data/starter-es.js';
 import { parseCloze } from '../js/session.js';
-import { checkAnswer } from '../js/answer-check.js';
+import { checkAnswer, displayText } from '../js/answer-check.js';
 
 const valid = {
   format: BACKUP_FORMAT,
@@ -42,6 +42,24 @@ test('Startliste: eindeutige IDs, jede Karte vollständig', () => {
     assert.ok(c.term && c.translations.length > 0, c.id);
     assert.ok(parseCloze(c.example), `Lücke fehlt in ${c.id}`);
   }
+});
+
+test('Startliste: 20 Wörter pro Thema, Versionen für Nachrüstung', () => {
+  for (const topic of TOPICS) {
+    assert.equal(STARTER_CARDS.filter((c) => c.topics.includes(topic.id)).length, 20, topic.id);
+  }
+  assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
+  assert.equal(starterCardsSince(1).length, 40);
+  assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
+  // IDs aus Version 1 bleiben stabil
+  assert.equal(STARTER_CARDS[0].id, 'es-start-001');
+  assert.equal(STARTER_CARDS[59].term, '(la) pelota');
+  assert.equal(STARTER_CARDS[60].id, 'es-start-061');
+});
+
+test('Startliste: kein spanisches Wort doppelt', () => {
+  const terms = STARTER_CARDS.map((c) => displayText(c.term).toLowerCase());
+  assert.equal(new Set(terms).size, terms.length);
 });
 
 test('Startliste: die Lücke passt zum Wort (ohne Artikel)', () => {

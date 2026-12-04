@@ -250,6 +250,29 @@ legend { font-weight: 600; margin-bottom: 4px; }
 }
 .tabbar a[aria-current='page'] { color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
 
+.onboarding .tabbar { display: none; }
+
+/* ---------- Listen ---------- */
+
+.list-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.list-row + .list-row { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.list-row-main { flex: 1 1 200px; }
+.list-row-main strong { display: block; }
+.list-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.list-actions button, .list-actions .button { min-height: 44px; padding: 8px 14px; font-size: 0.95rem; }
+.import-result { white-space: pre-line; }
+select {
+  font: inherit;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.filter-row > * { flex: 1 1 200px; }
+
 @media (max-width: 380px) {
   .interval-grid { grid-template-columns: repeat(2, 1fr); }
   .term { font-size: 1.7rem; }

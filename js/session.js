@@ -63,14 +63,53 @@ function chooseMode(card, direction, settings, random) {
   return random() < 0.5 ? 'cloze' : 'normal';
 }
 
+// Reihenfolge der neuen Karten:
+// 1. Karten aus deinen gewählten Themen und aus eigenen Listen
+// 2. danach alle übrigen Themen
+// Innerhalb jeder Stufe wird zwischen den Themen/Listen abgewechselt, damit es abwechslungsreich bleibt.
+// Karten aus ausgeschalteten Listen (deck.active === false) kommen gar nicht.
+export function orderNewCards(cards, { decks = [], profile = null } = {}) {
+  const deckById = new Map(decks.map((d) => [d.id, d]));
+  const chosen = new Set(profile?.topics ?? []);
+
+  const isActive = (card) => deckById.get(card.deckId)?.active !== false;
+  const isPreferred = (card) => {
+    const deck = deckById.get(card.deckId);
+    const topicBased = deck && Array.isArray(deck.topics) && deck.topics.length > 0;
+    if (!topicBased || chosen.size === 0) return true; // eigene Listen und "keine Auswahl"
+    return (card.topics ?? []).some((t) => chosen.has(t));
+  };
+
+  const roundRobin = (list) => {
+    const groups = new Map();
+    for (const card of list) {
+      const key = `${card.deckId}|${card.topics?.[0] ?? ''}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(card);
+    }
+    const queues = [...groups.values()];
+    const result = [];
+    while (queues.some((q) => q.length)) {
+      for (const q of queues) if (q.length) result.push(q.shift());
+    }
+    return result;
+  };
+
+  const active = cards.filter(isActive);
+  return [...roundRobin(active.filter(isPreferred)), ...roundRobin(active.filter((c) => !isPreferred(c)))];
+}
+
 // Hauptfunktion: fällige Karten zuerst, danach eine kleine Portion neuer Karten.
-export function buildSession({ cards, progress, settings, today, random = Math.random }) {
+export function buildSession({ cards, progress, settings, today, decks = [], profile = null, random = Math.random }) {
   const directions = activeDirections(settings.direction);
   const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
+  // Ausgeschaltete Listen pausieren komplett (auch fällige Karten warten)
+  const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
 
   const due = [];
   const newCards = [];
   for (const card of cards) {
+    if (paused.has(card.deckId)) continue;
     let isNewCard = false;
     for (const direction of directions) {
       const p = byKey.get(progressKey(card.id, direction));
@@ -92,7 +131,8 @@ export function buildSession({ cards, progress, settings, today, random = Math.r
 
   // Neue Karten: erst alle in der ersten Richtung, dann alle in der zweiten.
   // So liegen die beiden Richtungen einer Karte weit auseinander.
-  const portion = newCards.slice(0, Math.max(0, settings.newPerSession ?? 8));
+  const ordered = orderNewCards(newCards, { decks, profile });
+  const portion = ordered.slice(0, Math.max(0, settings.newPerSession ?? 8));
   for (const direction of directions) {
     for (const card of portion) {
       const p = byKey.get(progressKey(card.id, direction));
@@ -110,8 +150,9 @@ export function buildSession({ cards, progress, settings, today, random = Math.r
 }
 
 // Freiwilliges Üben gelernter Karten. Es ändert keine Phasen (siehe srs.review).
-export function buildPracticeSession({ cards, progress, settings, limit = 20, random = Math.random }) {
-  const cardById = new Map(cards.map((c) => [c.id, c]));
+export function buildPracticeSession({ cards, progress, settings, decks = [], limit = 20, random = Math.random }) {
+  const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
+  const cardById = new Map(cards.filter((c) => !paused.has(c.deckId)).map((c) => [c.id, c]));
   const directions = activeDirections(settings.direction);
   const learned = progress.filter(
     (p) => p.learned && cardById.has(p.cardId) && directions.includes(p.direction)

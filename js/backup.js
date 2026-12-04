@@ -1,16 +1,17 @@
 // Sicherung: alle Daten als JSON-Datei exportieren und wieder importieren.
 
-import { getAll, loadSettings, replaceAll, cleanSettings } from './db.js';
+import { getAll, loadSettings, loadProfile, replaceAll, cleanSettings } from './db.js';
 
 export const BACKUP_FORMAT = 'sprachapp-backup';
 export const BACKUP_VERSION = 1;
 
 export async function createBackup(now = new Date()) {
-  const [decks, cards, progress, settings] = await Promise.all([
+  const [decks, cards, progress, settings, profile] = await Promise.all([
     getAll('decks'),
     getAll('cards'),
     getAll('progress'),
     loadSettings(),
+    loadProfile(),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -20,6 +21,7 @@ export async function createBackup(now = new Date()) {
     cards,
     progress,
     settings,
+    profile,
   };
 }
 
@@ -60,6 +62,7 @@ export function validateBackup(data) {
     cards: data.cards,
     progress: data.progress,
     settings: cleanSettings(data.settings),
+    profile: data.profile && Array.isArray(data.profile.topics) ? data.profile : null,
   };
 }
 

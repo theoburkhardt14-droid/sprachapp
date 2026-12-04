@@ -6,9 +6,13 @@ import { parseCloze, progressKey } from '../session.js';
 import { toDateKey } from '../srs.js';
 import { put, deleteCard } from '../db.js';
 
-const OWN_DECK = { id: 'es-own', name: 'Eigene Wörter', targetLang: 'es', baseLang: 'de', topics: [] };
+const OWN_DECK = { id: 'es-own', name: 'Eigene Wörter', kind: 'own', active: true, targetLang: 'es', baseLang: 'de', topics: [] };
+
+// Gewählter Listen-Filter bleibt erhalten, solange die App offen ist
+let deckFilter = '';
 
 export function render(main, ctx) {
+  if (deckFilter && !ctx.data.decks.some((d) => d.id === deckFilter)) deckFilter = '';
   showList(main, ctx, '');
 }
 
@@ -36,7 +40,9 @@ function showList(main, ctx, query) {
   function fill(q) {
     const needle = searchable(q);
     const matches = sorted.filter(
-      (c) => !needle || searchable([c.term, ...c.translations].join(' ')).includes(needle)
+      (c) =>
+        (!deckFilter || c.deckId === deckFilter) &&
+        (!needle || searchable([c.term, ...c.translations].join(' ')).includes(needle))
     );
     count.textContent = `${matches.length} ${matches.length === 1 ? 'Karte' : 'Karten'}`;
     mount(
@@ -70,23 +76,39 @@ function showList(main, ctx, query) {
     oninput: (e) => fill(e.target.value),
   });
 
+  const deckSelect = h('select', {
+    id: 'deck-filter',
+    onchange: (e) => {
+      deckFilter = e.target.value;
+      fill(search.value);
+    },
+  },
+    h('option', { value: '' }, 'Alle Listen'),
+    data.decks.map((d) => h('option', { value: d.id, selected: d.id === deckFilter }, d.name))
+  );
+
   mount(
     main,
     h('div', { class: 'title-row' },
       h('h1', {}, 'Karten'),
       h('button', { class: 'primary', onclick: () => showForm(main, ctx, null) }, '+ Neue Karte')
     ),
-    h('label', { for: 'card-search', class: 'sr-only' }, 'Karten durchsuchen'),
-    search,
-    count,
+    h('div', { class: 'filter-row' },
+      h('div', {}, h('label', { for: 'card-search', class: 'sr-only' }, 'Karten durchsuchen'), search),
+      h('div', {}, h('label', { for: 'deck-filter', class: 'sr-only' }, 'Liste filtern'), deckSelect)
+    ),
+    h('div', { class: 'title-row' },
+      count,
+      h('a', { href: '#listen', class: 'link' }, 'Listen und CSV-Import →')
+    ),
     list
   );
   fill(query);
 }
 
-// Liste aus einem Textfeld: Einträge durch Semikolon getrennt
+// Liste aus einem Textfeld: Einträge durch ; oder | getrennt (wie im CSV)
 function splitList(text) {
-  return text.split(';').map((s) => s.trim()).filter(Boolean);
+  return text.split(/[;|]/).map((s) => s.trim()).filter(Boolean);
 }
 
 function field(id, label, input, hint) {
@@ -111,6 +133,14 @@ function showForm(main, ctx, card) {
   const note = h('input', { id: 'f-note', value: c.note ?? '' });
   const message = h('p', { class: 'form-message', role: 'alert' });
 
+  // Listen-Auswahl. "Eigene Wörter" gibt es immer, auch wenn die Liste noch nicht existiert.
+  const deckOptions = [...ctx.data.decks];
+  if (!deckOptions.some((d) => d.id === OWN_DECK.id)) deckOptions.push(OWN_DECK);
+  const selectedDeck = c.deckId ?? (deckFilter || OWN_DECK.id);
+  const deckSelect = h('select', { id: 'f-deck' },
+    deckOptions.map((d) => h('option', { value: d.id, selected: d.id === selectedDeck }, d.name))
+  );
+
   async function onSave(e) {
     e.preventDefault();
     const trans = splitList(translations.value);
@@ -122,11 +152,12 @@ function showForm(main, ctx, card) {
       message.textContent = 'Die Lücke im Beispielsatz bitte so markieren: {{Wort}}';
       return;
     }
-    if (isNew && !ctx.data.decks.some((d) => d.id === OWN_DECK.id)) await put('decks', OWN_DECK);
+    const deckId = deckSelect.value;
+    if (deckId === OWN_DECK.id && !ctx.data.decks.some((d) => d.id === OWN_DECK.id)) await put('decks', OWN_DECK);
     const saved = {
       ...c,
       id: c.id ?? `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-      deckId: c.deckId ?? OWN_DECK.id,
+      deckId,
       term: term.value.trim(),
       alternatives: splitList(alternatives.value),
       translations: trans,
@@ -152,11 +183,12 @@ function showForm(main, ctx, card) {
     h('h1', {}, isNew ? 'Neue Karte' : 'Karte bearbeiten'),
     h('form', { class: 'panel card-form', onsubmit: onSave },
       field('f-term', 'Spanisch', term, 'Optionale Teile in Klammern, z. B. „(el) libro“. Dann zählt auch „libro“.'),
-      field('f-alt', 'Weitere spanische Varianten (optional)', alternatives, 'Mehrere mit ; trennen, z. B. „(la) computadora“.'),
-      field('f-trans', 'Deutsch', translations, 'Mehrere richtige Übersetzungen mit ; trennen, z. B. „(das) Haus; (das) Zuhause“.'),
+      field('f-alt', 'Weitere spanische Varianten (optional)', alternatives, 'Mehrere mit ; oder | trennen, z. B. „(la) computadora“.'),
+      field('f-trans', 'Deutsch', translations, 'Mehrere richtige Übersetzungen mit ; oder | trennen, z. B. „(das) Haus; (das) Zuhause“.'),
       field('f-example', 'Beispielsatz (optional)', example, 'Für den Lückentext das Wort in {{ }} setzen: „Leo un {{libro}}.“'),
       field('f-example-tr', 'Übersetzung des Beispielsatzes (optional)', exampleTranslation),
       field('f-note', 'Notiz (optional)', note),
+      field('f-deck', 'Liste', deckSelect),
       message,
       h('div', { class: 'row' },
         h('button', { type: 'submit', class: 'primary' }, 'Speichern'),

@@ -15,7 +15,9 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 - Tests: `npm test` (eingebauter Test-Runner von Node). Die Logik in `js/srs.js`, `js/answer-check.js` und `js/session.js` bleibt **rein**, also ohne DOM und ohne Datenbank, damit sie testbar bleibt.
 - Neue Bibliotheken nur nach Rückfrage. Keine Tracker.
 - Datenmodell sprachunabhängig halten (`targetLang` und `baseLang` am Deck). Bei Schemaänderungen `DB_VERSION` in `js/db.js` erhöhen und eine Migration schreiben.
-- Nach Änderungen an gecachten Dateien `CACHE_VERSION` in `sw.js` erhöhen.
+- Neue Dateien in `FILES` in `sw.js` eintragen und `CACHE_VERSION` erhöhen. `tests/pwa.test.js` prüft das.
+- Startliste (`data/starter-es.js`): Neue Wörter nur als neuen Block unten anhängen und `STARTER_VERSION` erhöhen. IDs bestehender Karten nie ändern. `syncStarter` rüstet bestehende Nutzer nach.
+- CSV: Semikolon als Trenner, mehrere Werte in einem Feld mit `|` (siehe `js/csv.js`).
 
 ## Wiederholungslogik (Karteikasten mit 6 Phasen)
 - Standard-Abstände: 1, 3, 7, 21, 60 und 180 Tage, in den Einstellungen änderbar.

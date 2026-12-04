@@ -8,6 +8,7 @@ import {
   parseCloze,
   plainExample,
   activeDirections,
+  orderNewCards,
 } from '../js/session.js';
 import { newProgress } from '../js/srs.js';
 
@@ -165,6 +166,61 @@ test('buildPracticeSession: nur gelernte Karten der aktiven Richtung', () => {
   const items = buildPracticeSession({ cards, progress, settings, random: never });
   assert.deepEqual(items.map((it) => it.cardId), ['c1']);
   assert.equal(items[0].kind, 'practice');
+});
+
+// ---------- Themen und Listen (Etappe 2) ----------
+
+const decks = [
+  { id: 'start', topics: ['essen', 'sport', 'urlaub'] },
+  { id: 'own', topics: [] },
+  { id: 'off', topics: [], active: false },
+];
+const topicCards = [
+  { id: 'e1', deckId: 'start', topics: ['essen'] },
+  { id: 'e2', deckId: 'start', topics: ['essen'] },
+  { id: 'u1', deckId: 'start', topics: ['urlaub'] },
+  { id: 's1', deckId: 'start', topics: ['sport'] },
+  { id: 's2', deckId: 'start', topics: ['sport'] },
+  { id: 'o1', deckId: 'own', topics: [] },
+  { id: 'x1', deckId: 'off', topics: [] },
+];
+
+test('orderNewCards: gewählte Themen und eigene Listen zuerst, abwechselnd', () => {
+  const order = orderNewCards(topicCards, { decks, profile: { topics: ['sport', 'essen'] } });
+  assert.deepEqual(order.map((c) => c.id), ['e1', 's1', 'o1', 'e2', 's2', 'u1']);
+});
+
+test('orderNewCards: andere Themen kommen später, nicht gar nicht', () => {
+  const order = orderNewCards(topicCards, { decks, profile: { topics: ['urlaub'] } });
+  assert.deepEqual(order.slice(0, 2).map((c) => c.id), ['u1', 'o1']);
+  assert.equal(order.length, 6);
+});
+
+test('orderNewCards: ohne Profil alles gleichrangig, ausgeschaltete Listen nie', () => {
+  const order = orderNewCards(topicCards, { decks, profile: null });
+  assert.equal(order.length, 6);
+  assert.ok(!order.some((c) => c.id === 'x1'));
+});
+
+test('buildSession: neue Karten nach Themen, ausgeschaltete Listen pausieren', () => {
+  const cards = topicCards.map((c) => ({ ...c, example: '' }));
+  const progress = [prog('x1', 'toBase', 2, TODAY)]; // fällig, aber Liste ist aus
+  const items = buildSession({
+    cards,
+    progress,
+    decks,
+    profile: { topics: ['sport'] },
+    settings: { ...settings, newPerSession: 2 },
+    today: TODAY,
+    random: never,
+  });
+  assert.deepEqual(items.map((it) => it.cardId), ['s1', 'o1']);
+});
+
+test('buildPracticeSession: ausgeschaltete Listen werden nicht geübt', () => {
+  const progress = [prog('x1', 'toBase', 6, null, true), prog('o1', 'toBase', 6, null, true)];
+  const items = buildPracticeSession({ cards: topicCards, progress, decks, settings, random: never });
+  assert.deepEqual(items.map((it) => it.cardId), ['o1']);
 });
 
 test('parseCloze und plainExample', () => {

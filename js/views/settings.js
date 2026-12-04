@@ -4,6 +4,7 @@ import { h, mount } from '../ui.js';
 import { DEFAULT_INTERVALS, MAX_PHASE } from '../srs.js';
 import { saveSettings } from '../db.js';
 import { downloadBackup, importBackupText } from '../backup.js';
+import { profileForm } from './welcome.js';
 
 export function render(main, ctx) {
   const s = ctx.data.settings;
@@ -89,6 +90,17 @@ export function render(main, ctx) {
       h('label', { class: 'choice' }, cloze, 'Manchmal als Lückentext abfragen (Richtung Spanisch)'),
       message,
       h('button', { type: 'submit', class: 'primary' }, 'Speichern')
+    ),
+
+    h('section', { class: 'panel' },
+      h('h2', {}, 'Ziel und Themen'),
+      profileForm({
+        profile: ctx.data.profile,
+        settings: ctx.data.settings,
+        showPace: false,
+        submitLabel: 'Themen speichern',
+        onSaved: () => ctx.reload(),
+      })
     ),
 
     h('section', { class: 'panel' },

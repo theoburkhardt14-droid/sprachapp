@@ -12,7 +12,7 @@ import { DEFAULT_INTERVALS, normalizeIntervals } from './srs.js';
 
 const DB_NAME = 'sprachapp';
 const DB_VERSION = 1;
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS = {
   intervals: DEFAULT_INTERVALS,
@@ -103,7 +103,7 @@ export async function deleteCard(cardId) {
 }
 
 // Alles ersetzen (für den Import eines Backups) – in einem Schritt, damit nichts halb passiert.
-export async function replaceAll({ decks, cards, progress, settings }) {
+export async function replaceAll({ decks, cards, progress, settings, profile }) {
   const db = await openDb();
   const tx = db.transaction(['decks', 'cards', 'progress', 'kv'], 'readwrite');
   const stores = { decks, cards, progress };
@@ -113,6 +113,7 @@ export async function replaceAll({ decks, cards, progress, settings }) {
     for (const row of rows) os.put(row);
   }
   tx.objectStore('kv').put({ key: 'settings', value: settings });
+  if (profile) tx.objectStore('kv').put({ key: 'profile', value: profile });
   return transactionDone(tx);
 }
 
@@ -140,16 +141,49 @@ export async function saveSettings(settings) {
   return clean;
 }
 
-// ---------- Erster Start ----------
+// ---------- Profil (Ziel und Themen aus dem Einstieg) ----------
 
-// Legt beim allerersten Start die Startliste an.
-export async function ensureSeeded(deck, cards) {
-  const meta = await get('kv', 'meta');
-  if (meta?.value?.seeded) return false;
-  await put('decks', deck);
-  await putMany('cards', cards);
-  await put('kv', { key: 'meta', value: { schemaVersion: SCHEMA_VERSION, seeded: true } });
-  return true;
+export async function loadProfile() {
+  const row = await get('kv', 'profile');
+  return row?.value ?? null; // null = Einstieg noch nicht gemacht
+}
+
+export async function saveProfile(profile) {
+  const clean = {
+    goal: String(profile.goal ?? ''),
+    topics: Array.isArray(profile.topics) ? profile.topics.map(String) : [],
+  };
+  await put('kv', { key: 'profile', value: clean });
+  return clean;
+}
+
+// ---------- Startliste ----------
+
+// Legt beim ersten Start die Startliste an und ergänzt später neue Wörter.
+// Bereits vorhandene Karten (auch selbst bearbeitete) werden nie überschrieben.
+export async function syncStarter(deck, version, cardsSince) {
+  const meta = (await get('kv', 'meta'))?.value ?? {};
+  const known = meta.starterVersion ?? (meta.seeded ? 1 : 0);
+  if (known >= version) return 0;
+
+  const existingDeck = await get('decks', deck.id);
+  await put('decks', { ...deck, ...(existingDeck ? { active: existingDeck.active ?? true, name: existingDeck.name } : {}) });
+
+  const existingIds = new Set((await getAll('cards')).map((c) => c.id));
+  const toAdd = cardsSince(known).filter((c) => !existingIds.has(c.id));
+  await putMany('cards', toAdd);
+  await put('kv', { key: 'meta', value: { ...meta, schemaVersion: SCHEMA_VERSION, starterVersion: version } });
+  return toAdd.length;
+}
+
+// Liste samt Karten und Lernstand löschen
+export async function deleteDeck(deckId) {
+  const cards = (await getAll('cards')).filter((c) => c.deckId === deckId);
+  for (const card of cards) await deleteCard(card.id);
+  const db = await openDb();
+  const tx = db.transaction('decks', 'readwrite');
+  tx.objectStore('decks').delete(deckId);
+  return transactionDone(tx);
 }
 
 // Bittet den Browser, die Daten nicht automatisch zu löschen (wichtig auf dem iPhone).

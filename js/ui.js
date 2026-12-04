@@ -29,6 +29,29 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// Text als Datei herunterladen
+export function downloadText(filename, text, type = 'text/plain') {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Dateiname ohne Sonderzeichen: "Meine Liste!" → "meine-liste"
+export function slug(text) {
+  return String(text)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'liste';
+}
+
 // Inhalt eines Elements komplett ersetzen.
 export function mount(container, ...children) {
   container.replaceChildren(...children.flat(Infinity).filter(Boolean));

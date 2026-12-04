@@ -5,15 +5,31 @@
 //   alternatives  weitere richtige spanische Wörter (z. B. aus Lateinamerika)
 //   translations  alle richtigen deutschen Übersetzungen
 //   example       Beispielsatz, die Lücke für den Lückentext steht in {{ }}
+//
+// Neue Wörter immer in einem NEUEN Block unten anhängen und STARTER_VERSION erhöhen.
+// So bekommen bestehende Nutzer die neuen Wörter dazu, ohne dass sich IDs ändern.
+
+export const STARTER_VERSION = 2;
+
+export const TOPICS = [
+  { id: 'alltag', label: 'Alltag' },
+  { id: 'essen', label: 'Essen & Trinken' },
+  { id: 'urlaub', label: 'Reisen & Urlaub' },
+  { id: 'studium', label: 'Studium & Auslandssemester' },
+  { id: 'sport', label: 'Sport & Freizeit' },
+];
 
 export const STARTER_DECK = {
   id: 'es-start',
   name: 'Startwortschatz Spanisch',
+  kind: 'starter',
+  active: true,
   targetLang: 'es',
   baseLang: 'de',
-  topics: ['alltag', 'essen', 'urlaub', 'studium', 'sport'],
+  topics: TOPICS.map((t) => t.id),
 };
 
+// Version 1 (Etappe 1)
 const raw = [
   // ---------- Alltag ----------
   ['alltag', 'hola', ['hallo'], '{{Hola}}, ¿qué tal?', 'Hallo, wie geht’s?'],
@@ -86,18 +102,81 @@ const raw = [
   ['sport', '(la) pelota', ['(der) Ball'], '¿Dónde está la {{pelota}}?', 'Wo ist der Ball?'],
 ];
 
-export const STARTER_CARDS = raw.map(
-  ([topic, term, translations, example, exampleTranslation, note = '', alternatives = []], i) => ({
-    id: `es-start-${String(i + 1).padStart(3, '0')}`,
-    deckId: STARTER_DECK.id,
-    term,
-    alternatives,
-    translations,
-    example,
-    exampleTranslation,
-    note,
-    topics: [topic],
-    level: 'A1',
-    createdAt: '2026-12-04',
-  })
-);
+// Version 2 (Etappe 2): 8 weitere Wörter pro Thema
+const raw2 = [
+  // ---------- Alltag ----------
+  ['alltag', '(el) trabajo', ['(die) Arbeit', '(der) Job'], 'Hoy tengo mucho {{trabajo}}.', 'Heute habe ich viel Arbeit.'],
+  ['alltag', '(el) dinero', ['(das) Geld'], 'No tengo {{dinero}} en efectivo.', 'Ich habe kein Bargeld dabei.'],
+  ['alltag', '(la) semana', ['(die) Woche'], 'La próxima {{semana}} tengo vacaciones.', 'Nächste Woche habe ich Urlaub.'],
+  ['alltag', '(la) hora', ['(die) Stunde', '(die) Uhrzeit'], '¿Qué {{hora}} es?', 'Wie spät ist es?'],
+  ['alltag', 'necesitar', ['brauchen', 'benötigen'], 'Voy a {{necesitar}} ayuda.', 'Ich werde Hilfe brauchen.'],
+  ['alltag', '(la) ciudad', ['(die) Stadt'], 'Madrid es una {{ciudad}} grande.', 'Madrid ist eine große Stadt.'],
+  ['alltag', '(el) hermano', ['(der) Bruder'], 'Mi {{hermano}} tiene veinte años.', 'Mein Bruder ist zwanzig Jahre alt.', 'la hermana = die Schwester'],
+  ['alltag', 'bueno', ['gut'], 'Es un libro muy {{bueno}}.', 'Es ist ein sehr gutes Buch.', 'weiblich: buena; vor männlichen Nomen: buen'],
+
+  // ---------- Essen ----------
+  ['essen', '(la) leche', ['(die) Milch'], 'Tomo el café con {{leche}}.', 'Ich trinke den Kaffee mit Milch.'],
+  ['essen', '(el) vino', ['(der) Wein'], 'Una copa de {{vino}} tinto, por favor.', 'Ein Glas Rotwein, bitte.'],
+  ['essen', '(la) cerveza', ['(das) Bier'], 'Una {{cerveza}}, por favor.', 'Ein Bier, bitte.'],
+  ['essen', '(el) arroz', ['(der) Reis'], 'La paella lleva {{arroz}}.', 'In die Paella kommt Reis.'],
+  ['essen', '(la) verdura', ['(das) Gemüse'], 'Como mucha {{verdura}}.', 'Ich esse viel Gemüse.', 'oft im Plural: las verduras'],
+  ['essen', '(el) huevo', ['(das) Ei'], 'Quiero un {{huevo}} frito.', 'Ich möchte ein Spiegelei.'],
+  ['essen', 'cocinar', ['kochen'], 'Me gusta {{cocinar}} con amigos.', 'Ich koche gern mit Freunden.'],
+  ['essen', '(el) restaurante', ['(das) Restaurant'], 'Este {{restaurante}} es barato.', 'Dieses Restaurant ist günstig.'],
+
+  // ---------- Urlaub ----------
+  ['urlaub', '(el) mar', ['(das) Meer'], 'Me gusta nadar en el {{mar}}.', 'Ich schwimme gern im Meer.'],
+  ['urlaub', '(el) pasaporte', ['(der) Reisepass', '(der) Pass'], 'No olvides el {{pasaporte}}.', 'Vergiss den Reisepass nicht.'],
+  ['urlaub', '(la) estación', ['(der) Bahnhof', '(die) Station'], 'La {{estación}} está cerca.', 'Der Bahnhof ist in der Nähe.', 'auch: die Jahreszeit'],
+  ['urlaub', '(el) autobús', ['(der) Bus'], 'El {{autobús}} llega tarde.', 'Der Bus kommt zu spät.'],
+  ['urlaub', '(la) reserva', ['(die) Reservierung', '(die) Buchung'], 'Tengo una {{reserva}} para dos personas.', 'Ich habe eine Reservierung für zwei Personen.'],
+  ['urlaub', 'cerca', ['nah', 'in der Nähe'], 'El museo está {{cerca}}.', 'Das Museum ist in der Nähe.', 'cerca de = in der Nähe von'],
+  ['urlaub', 'lejos', ['weit', 'weit weg'], 'La playa está {{lejos}}.', 'Der Strand ist weit weg.'],
+  ['urlaub', '(el) mapa', ['(die) Karte', '(die) Landkarte', '(der) Stadtplan'], '¿Tienes un {{mapa}} de la ciudad?', 'Hast du einen Stadtplan?', 'Endet auf -a, ist aber männlich.'],
+
+  // ---------- Studium ----------
+  ['studium', '(el) piso', ['(die) Wohnung', '(das) Stockwerk'], 'Comparto {{piso}} con dos estudiantes.', 'Ich teile mir eine Wohnung mit zwei Studierenden.', 'in Lateinamerika: el departamento', ['(el) departamento']],
+  ['studium', '(la) beca', ['(das) Stipendium'], 'Tengo una {{beca}} Erasmus.', 'Ich habe ein Erasmus-Stipendium.'],
+  ['studium', '(el) horario', ['(der) Stundenplan', '(der) Fahrplan', '(die) Öffnungszeiten'], 'Mi {{horario}} es muy flexible.', 'Mein Stundenplan ist sehr flexibel.'],
+  ['studium', '(la) nota', ['(die) Note', '(die) Notiz'], 'Saqué una buena {{nota}} en el examen.', 'Ich habe in der Prüfung eine gute Note bekommen.'],
+  ['studium', '(la) tarea', ['(die) Aufgabe', '(die) Hausaufgabe'], 'Tengo mucha {{tarea}} esta semana.', 'Ich habe diese Woche viele Aufgaben.'],
+  ['studium', '(el) compañero', ['(der) Kommilitone', '(der) Kollege', '(der) Mitbewohner'], 'Mi {{compañero}} de clase es de Italia.', 'Mein Kommilitone kommt aus Italien.', 'weiblich: la compañera'],
+  ['studium', '(la) asignatura', ['(das) Fach', '(das) Modul'], '¿Qué {{asignatura}} te gusta más?', 'Welches Fach magst du am liebsten?'],
+  ['studium', 'entender', ['verstehen'], 'No puedo {{entender}} al profesor.', 'Ich kann den Dozenten nicht verstehen.'],
+
+  // ---------- Sport & Freizeit ----------
+  ['sport', '(la) piscina', ['(das) Schwimmbad', '(der) Pool'], 'Voy a la {{piscina}} los martes.', 'Ich gehe dienstags ins Schwimmbad.'],
+  ['sport', '(el) entrenamiento', ['(das) Training'], 'El {{entrenamiento}} empieza a las seis.', 'Das Training beginnt um sechs.'],
+  ['sport', '(el) campo', ['(das) Spielfeld', '(der) Platz', '(das) Land'], 'Los jugadores están en el {{campo}}.', 'Die Spieler sind auf dem Platz.', 'auch: das Land (im Gegensatz zur Stadt)'],
+  ['sport', '(el) jugador', ['(der) Spieler'], 'Es un {{jugador}} muy bueno.', 'Er ist ein sehr guter Spieler.', 'weiblich: la jugadora'],
+  ['sport', '(la) montaña', ['(der) Berg', '(das) Gebirge'], 'Los domingos vamos a la {{montaña}}.', 'Sonntags fahren wir in die Berge.'],
+  ['sport', 'caminar', ['(zu Fuß) gehen', 'spazieren (gehen)', 'wandern'], 'Me gusta {{caminar}} por la playa.', 'Ich gehe gern am Strand spazieren.'],
+  ['sport', 'bailar', ['tanzen'], '¿Quieres {{bailar}} conmigo?', 'Möchtest du mit mir tanzen?'],
+  ['sport', '(el) tiempo libre', ['(die) Freizeit'], 'En mi {{tiempo libre}} leo mucho.', 'In meiner Freizeit lese ich viel.'],
+];
+
+function toCards(rows, startIndex, starterVersion) {
+  return rows.map(
+    ([topic, term, translations, example, exampleTranslation, note = '', alternatives = []], i) => ({
+      id: `es-start-${String(startIndex + i + 1).padStart(3, '0')}`,
+      deckId: STARTER_DECK.id,
+      term,
+      alternatives,
+      translations,
+      example,
+      exampleTranslation,
+      note,
+      topics: [topic],
+      level: 'A1',
+      starterVersion,
+      createdAt: starterVersion === 1 ? '2026-12-04' : '2026-12-05',
+    })
+  );
+}
+
+export const STARTER_CARDS = [...toCards(raw, 0, 1), ...toCards(raw2, raw.length, 2)];
+
+// Karten, die seit einer bestimmten Version neu dazugekommen sind
+export function starterCardsSince(version) {
+  return STARTER_CARDS.filter((c) => c.starterVersion > version);
+}
