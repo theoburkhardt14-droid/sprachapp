@@ -15,8 +15,10 @@ import { B1_WORDS } from './starter-es-b1.js';
 import { B2_WORDS } from './starter-es-b2.js';
 import { A1_WORDS_2 } from './starter-es-a1-2.js';
 import { A1_WORDS_3 } from './starter-es-a1-3.js';
+import { A2_WORDS_2 } from './starter-es-a2-2.js';
+import { A2_WORDS_3 } from './starter-es-a2-3.js';
 
-export const STARTER_VERSION = 5;
+export const STARTER_VERSION = 6;
 
 export const TOPICS = [
   { id: 'alltag', label: 'Alltag' },
@@ -167,7 +169,7 @@ const raw2 = [
   ['sport', '(el) tiempo libre', ['(die) Freizeit'], 'En mi {{tiempo libre}} leo mucho.', 'In meiner Freizeit lese ich viel.'],
 ];
 
-const CREATED = { 1: '2026-12-04', 2: '2026-12-05', 3: '2026-12-06', 4: '2026-12-07', 5: '2026-12-08' };
+const CREATED = { 1: '2026-12-04', 2: '2026-12-05', 3: '2026-12-06', 4: '2026-12-07', 5: '2026-12-08', 6: '2026-12-09' };
 
 function toCards(rows, startIndex, starterVersion, level) {
   return rows.map(
@@ -197,8 +199,10 @@ const b2 = toCards(B2_WORDS, a1.length + a2.length + b1.length, 4, 'B2');
 
 // Version 5: 400 weitere A1-Wörter (IDs 401–800)
 const a1More = toCards([...A1_WORDS_2, ...A1_WORDS_3], a1.length + a2.length + b1.length + b2.length, 5, 'A1');
+// Version 6: 400 weitere A2-Wörter (IDs 801–1200)
+const a2More = toCards([...A2_WORDS_2, ...A2_WORDS_3], 800, 6, 'A2');
 
-export const STARTER_CARDS = [...a1, ...a2, ...b1, ...b2, ...a1More];
+export const STARTER_CARDS = [...a1, ...a2, ...b1, ...b2, ...a1More, ...a2More];
 
 // Karten, die seit einer bestimmten Version neu dazugekommen sind
 export function starterCardsSince(version) {
