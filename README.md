@@ -78,10 +78,17 @@ spanisch;deutsch;beispielsatz;beispiel_deutsch;notiz
 - Wörter, die es in der Liste schon gibt, werden übersprungen.
 - Unter *Listen* kannst du eine Vorlage herunterladen.
 
-## Aufs iPhone (später)
+## Aufs iPhone
 
-Das iPhone braucht für eine PWA eine HTTPS-Adresse. Geplant ist **GitHub Pages**, das ist kostenlos. Danach öffnest du die Seite in Safari und wählst **Teilen → Zum Home-Bildschirm**.
-Deine Lerndaten bleiben auch dann nur auf dem iPhone. Exportiere trotzdem ab und zu eine Sicherung (Einstellungen → Sicherung).
+Die App läuft über GitHub Pages: **https://theoburkhardt14-droid.github.io/sprachapp/**
+
+1. Die Adresse in **Safari** öffnen. Andere Browser können auf dem iPhone keine Web-App zum Home-Bildschirm hinzufügen.
+2. Unten auf **Teilen** tippen (Quadrat mit Pfeil), dann **Zum Home-Bildschirm** und **Hinzufügen**.
+3. Die App immer über das neue Symbol starten. Nach dem ersten Start funktioniert sie auch offline.
+
+Deine Lerndaten bleiben nur auf dem iPhone. Exportiere trotzdem ab und zu eine Sicherung (Einstellungen → Sicherung), zum Beispiel in die Dateien-App.
+
+**Neue Version veröffentlichen:** Änderungen auf `main` committen und `git push` ausführen. Nach ein bis zwei Minuten ist die neue Version online. Die App lädt sie beim nächsten Start mit Internet.
 
 ## Ordner
 
