@@ -29,8 +29,9 @@ export const EN = {
   'Englisch': 'English',
   'Französisch': 'French',
   'Italienisch': 'Italian',
-  'Spanisch → Deutsch': 'Spanish → German',
-  'Deutsch → Spanisch': 'German → Spanish',
+  // In der englischen Oberfläche wird zwischen Spanisch und Englisch abgefragt
+  'Spanisch → Deutsch': 'Spanish → English',
+  'Deutsch → Spanisch': 'English → Spanish',
   'Beide Richtungen': 'Both directions',
 
   // ----- Einstieg -----
@@ -138,7 +139,9 @@ export const EN = {
   'Phase {n} · {when}': 'Phase {n} · {when}',
   '{n} Karte': '{n} card',
   '{n} Karten': '{n} cards',
-  'Suchen (Spanisch oder Deutsch)': 'Search (Spanish or German)',
+  'Suchen (Spanisch oder Deutsch)': 'Search (Spanish or English)',
+  'ES→DE': 'ES→EN',
+  'DE→ES': 'EN→ES',
   'Alle Listen': 'All lists',
   '+ Neue Karte': '+ New card',
   'Karten durchsuchen': 'Search cards',

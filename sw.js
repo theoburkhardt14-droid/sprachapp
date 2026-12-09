@@ -4,7 +4,7 @@
 // Ohne Internet liefert er die Kopie aus.
 // Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
 
-const CACHE_VERSION = 'sprachapp-v12';
+const CACHE_VERSION = 'sprachapp-v13';
 
 const FILES = [
   './',
@@ -16,6 +16,7 @@ const FILES = [
   './js/i18n.js',
   './js/i18n-en.js',
   './js/lang-switch.js',
+  './js/localize.js',
   './js/db.js',
   './js/srs.js',
   './js/answer-check.js',
@@ -34,6 +35,9 @@ const FILES = [
   './js/views/grammar.js',
   './js/views/progress.js',
   './data/starter-es.js',
+  './data/starter-en.js',
+  './data/starter-en-a1.js',
+  './data/starter-en-a1-2.js',
   './data/starter-es-a2.js',
   './data/starter-es-b1.js',
   './data/starter-es-b2.js',

@@ -7,7 +7,9 @@ import { toDateKey } from '../srs.js';
 import { put, deleteCard } from '../db.js';
 import { spanishIpa } from '../ipa.js';
 import { speak, speechAvailable } from '../speech.js';
-import { t, tn } from '../i18n.js';
+import { t, tn, getLang } from '../i18n.js';
+import { localizeCard } from '../localize.js';
+import { STARTER_EN } from '../../data/starter-en.js';
 
 // Der Name wird gespeichert und beim Anzeigen mit t() übersetzt
 const OWN_DECK = { id: 'es-own', name: 'Eigene Wörter', kind: 'own', active: true, targetLang: 'es', baseLang: 'de', topics: [] };
@@ -34,6 +36,9 @@ function showList(main, ctx, query) {
   const { data } = ctx;
   const today = toDateKey();
   const progress = new Map(data.progress.map((p) => [progressKey(p.cardId, p.direction), p]));
+  // Anzeige in der Sprache der Oberfläche; bearbeitet wird immer die gespeicherte Karte
+  const lang = getLang();
+  const shown = new Map(data.cards.map((c) => [c.id, localizeCard(c, lang, { en: STARTER_EN })]));
   const sorted = [...data.cards].sort((a, b) =>
     displayText(a.term).replace(/^(el|la|los|las) /, '').localeCompare(displayText(b.term).replace(/^(el|la|los|las) /, ''), 'es')
   );
@@ -46,7 +51,7 @@ function showList(main, ctx, query) {
     const matches = sorted.filter(
       (c) =>
         (!deckFilter || c.deckId === deckFilter) &&
-        (!needle || searchable([c.term, ...c.translations].join(' ')).includes(needle))
+        (!needle || searchable([c.term, ...c.translations, ...shown.get(c.id).translations].join(' ')).includes(needle))
     );
     count.textContent = tn(matches.length, '{n} Karte', '{n} Karten');
     mount(
@@ -60,11 +65,11 @@ function showList(main, ctx, query) {
             { class: 'card-row', onclick: () => showForm(main, ctx, card) },
             h('span', { class: 'card-row-main' },
               h('strong', { lang: 'es' }, displayText(card.term)),
-              h('span', { class: 'muted' }, card.translations.map(displayText).join(' · '))
+              h('span', { class: 'muted' }, shown.get(card.id).translations.map(displayText).join(' · '))
             ),
             h('span', { class: 'card-row-status small' },
-              h('span', {}, `ES→DE: ${statusText(progress.get(progressKey(card.id, 'toBase')), today)}`),
-              h('span', {}, `DE→ES: ${statusText(progress.get(progressKey(card.id, 'toTarget')), today)}`)
+              h('span', {}, `${t('ES→DE')}: ${statusText(progress.get(progressKey(card.id, 'toBase')), today)}`),
+              h('span', {}, `${t('DE→ES')}: ${statusText(progress.get(progressKey(card.id, 'toTarget')), today)}`)
             )
           )
         )

@@ -20,7 +20,9 @@ import { ipaFor } from '../ipa.js';
 import { dueLessons } from '../grammar.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { goalPanel } from './progress.js';
-import { t, tn } from '../i18n.js';
+import { t, tn, getLang } from '../i18n.js';
+import { localizeCard } from '../localize.js';
+import { STARTER_EN } from '../../data/starter-en.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
@@ -112,8 +114,9 @@ function showOverview(main, ctx) {
     : null;
 
   const both = data.settings.direction === 'both';
+  const shownBase = getLang() === 'en' ? 'en' : 'de';
   const directionNote = t(both ? 'Abfrage: {direction} und umgekehrt · ändern unter Einstellungen' : 'Abfrage: {direction} · ändern unter Einstellungen', {
-    direction: directionLabel(both ? 'toBase' : data.settings.direction),
+    direction: directionLabel(both ? 'toBase' : data.settings.direction, 'es', shownBase),
   });
 
   mount(
@@ -141,7 +144,9 @@ function runSession(main, ctx, type) {
   const { data } = ctx;
   const today = toDateKey();
   const { settings } = data;
-  const cardById = new Map(data.cards.map((c) => [c.id, c]));
+  // Karten in der Sprache der Oberfläche (Englisch, wo es schon eine Übersetzung gibt)
+  const lang = getLang();
+  const cardById = new Map(data.cards.map((c) => [c.id, localizeCard(c, lang, { en: STARTER_EN })]));
   const deckById = new Map(data.decks.map((d) => [d.id, d]));
   const progressMap = new Map(data.progress.map((p) => [progressKey(p.cardId, p.direction), p]));
 
@@ -218,7 +223,7 @@ function runSession(main, ctx, type) {
   function showQuestion(item, card) {
     const deck = deckById.get(card.deckId);
     const targetLang = deck?.targetLang ?? 'es';
-    const baseLang = deck?.baseLang ?? 'de';
+    const baseLang = card.shownLang ?? deck?.baseLang ?? 'de';
     const cloze = item.mode === 'cloze' ? parseCloze(card.example) : null;
     const solutions = solutionsFor(item, card, cloze);
     const answerLang = item.direction === 'toBase' ? baseLang : targetLang;
