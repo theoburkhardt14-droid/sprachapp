@@ -98,6 +98,7 @@ export const EN = {
   'Wohnen & Haushalt': 'Home & household',
   'Gefühle & Beziehungen': 'Feelings & relationships',
   'Startwortschatz Spanisch': 'Spanish starter vocabulary',
+  'Startwortschatz Französisch': 'French starter vocabulary',
   'Eigene Wörter': 'My own words',
 
   // ----- Lernen: Übersicht -----

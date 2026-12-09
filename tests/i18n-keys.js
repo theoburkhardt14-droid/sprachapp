@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOPICS, STARTER_DECK } from '../data/starter-es.js';
+import { STARTER_DECK as FR_DECK } from '../data/starter-fr.js';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
@@ -58,6 +59,7 @@ export function collectKeys() {
   for (const m of ui.match(/LANG_NAMES = \{[^}]+\}/)[0].matchAll(new RegExp(STR, 'g'))) add(m[1]);
   for (const topic of TOPICS) keys.add(topic.label);
   keys.add(STARTER_DECK.name);
+  keys.add(FR_DECK.name);
   keys.add('Eigene Wörter');
 
   const html = read('index.html');

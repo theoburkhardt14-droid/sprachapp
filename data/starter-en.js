@@ -10,6 +10,7 @@ import { EN_B1_1 } from './starter-en-b1.js';
 import { EN_B1_2 } from './starter-en-b1-2.js';
 import { EN_B2_1 } from './starter-en-b2.js';
 import { EN_B2_2 } from './starter-en-b2-2.js';
+import { STARTER_FR_EN } from './starter-fr.js';
 
 // Alle Zeilen zusammen (die Tests prüfen damit doppelte Nummern).
 export const STARTER_EN_ROWS = [
@@ -31,4 +32,5 @@ function toMap(rows) {
   return map;
 }
 
-export const STARTER_EN = toMap(STARTER_EN_ROWS);
+// Französisch bringt seine englische Fassung selbst mit (data/starter-fr.js)
+export const STARTER_EN = { ...toMap(STARTER_EN_ROWS), ...STARTER_FR_EN };

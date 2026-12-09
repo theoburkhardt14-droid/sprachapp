@@ -16,12 +16,16 @@ test('Lernsprachen: Startliste und Grammatik passen zur Sprache', () => {
 test('setTarget: nur bekannte Sprachen, sonst Spanisch', () => {
   setTarget('xx');
   assert.equal(getTarget(), 'es');
+  setTarget('fr');
+  assert.equal(targetInfo().code, 'fr');
   setTarget('es');
   assert.equal(targetInfo().code, 'es');
 });
 
 test('speechVariant: Spanisch nach Einstellung', () => {
   assert.equal(speechVariant({ pronunciation: 'latam' }, 'es'), 'latam');
+  // Französisch hat nur eine Stimme, die Spanisch-Einstellung zählt dort nicht
+  assert.equal(speechVariant({ pronunciation: 'latam' }, 'fr'), 'fr-FR');
 });
 
 test('dataForTarget: nur Karten, Lernstand, Lektionen und Abzeichen der Sprache', () => {

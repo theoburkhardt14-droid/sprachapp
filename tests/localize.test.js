@@ -5,9 +5,10 @@ import { GRAMMAR_EN } from '../data/grammar-en.js';
 import { GRAMMAR_LESSONS } from '../data/grammar-es.js';
 import { STARTER_EN, STARTER_EN_ROWS } from '../data/starter-en.js';
 import { STARTER_CARDS } from '../data/starter-es.js';
+import { STARTER_CARDS as FR_CARDS } from '../data/starter-fr.js';
 import { checkAnswer } from '../js/answer-check.js';
 
-const byId = new Map(STARTER_CARDS.map((c) => [c.id, c]));
+const byId = new Map([...STARTER_CARDS, ...FR_CARDS].map((c) => [c.id, c]));
 
 test('localizeCard ersetzt nur Übersetzung, Beispiel-Übersetzung und Notiz', () => {
   const card = { id: 'x1', term: '(el) perro', translations: ['(der) Hund'], exampleTranslation: 'Hund', note: 'Notiz', level: 'A1' };

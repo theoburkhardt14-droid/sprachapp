@@ -9,6 +9,7 @@
 
 import { STARTER_DECK as ES_DECK, STARTER_VERSION as ES_VERSION, starterCardsSince as esCardsSince } from '../data/starter-es.js';
 import { GRAMMAR_LESSONS as ES_GRAMMAR } from '../data/grammar-es.js';
+import { STARTER_DECK as FR_DECK, STARTER_VERSION as FR_VERSION, starterCardsSince as frCardsSince } from '../data/starter-fr.js';
 
 export const TARGET_LANGS = [
   {
@@ -29,6 +30,23 @@ export const TARGET_LANGS = [
     welcome: '¡Bienvenido!',
     // Beispiele in den Hinweisen beim Anlegen einer Karte
     examples: { term: '(el) libro', short: 'libro', alt: '(la) computadora', sentence: 'Leo un {{libro}}.' },
+  },
+  {
+    code: 'fr',
+    name: 'Französisch',
+    flag: 'icons/flag-fr.svg',
+    deck: FR_DECK,
+    version: FR_VERSION,
+    cardsSince: frCardsSince,
+    grammar: [], // Grammatik folgt in Etappe F4
+    articles: /^(le|la|les) |^l['’]/,
+    // Französisch: eine Stimme (Frankreich), keine Lautschrift
+    variants: false,
+    ipa: false,
+    voice: 'fr-FR',
+    sample: "Bonjour, ça va ? J'aime apprendre le français.",
+    welcome: 'Bienvenue !',
+    examples: { term: '(le) livre', short: 'livre', alt: '(le) bouquin', sentence: 'Je lis un {{livre}}.' },
   },
 ];
 

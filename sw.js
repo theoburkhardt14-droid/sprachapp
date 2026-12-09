@@ -4,7 +4,7 @@
 // Ohne Internet liefert er die Kopie aus.
 // Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
 
-const CACHE_VERSION = 'sprachapp-v19';
+const CACHE_VERSION = 'sprachapp-v20';
 
 const FILES = [
   './',
@@ -65,6 +65,11 @@ const FILES = [
   './data/starter-es-b1-3.js',
   './data/starter-es-b2-2.js',
   './data/starter-es-b2-3.js',
+  './data/starter-fr.js',
+  './data/starter-fr-a1-1.js',
+  './data/starter-fr-a1-2.js',
+  './data/starter-fr-a1-3.js',
+  './data/starter-fr-a1-4.js',
   './data/grammar-es.js',
   './data/grammar-es-a2.js',
   './data/grammar-es-b1.js',
@@ -76,6 +81,7 @@ const FILES = [
   './icons/flag-de.svg',
   './icons/flag-gb.svg',
   './icons/flag-es.svg',
+  './icons/flag-fr.svg',
 ];
 
 self.addEventListener('install', (event) => {
