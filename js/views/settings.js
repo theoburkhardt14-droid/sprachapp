@@ -7,6 +7,13 @@ import { downloadBackup, importBackupText } from '../backup.js';
 import { profileForm } from './welcome.js';
 import { speak, speechAvailable, currentVoice } from '../speech.js';
 import { t } from '../i18n.js';
+import { uiLangChoice } from '../ui-lang-choice.js';
+
+// Einstellungen sind kein Menüpunkt unten: zurück dahin, wo man herkam
+function goBack() {
+  if (history.length > 1) history.back();
+  else location.hash = '#lernen';
+}
 
 export function render(main, ctx) {
   const s = ctx.data.settings;
@@ -122,7 +129,12 @@ export function render(main, ctx) {
 
   mount(
     main,
+    h('button', { type: 'button', class: 'link', onclick: goBack }, t('← Zurück')),
     h('h1', {}, t('Einstellungen')),
+    h('section', { class: 'panel' },
+      h('h2', {}, t('Sprache der App')),
+      uiLangChoice(ctx.chooseLang)
+    ),
     h('form', { class: 'panel', onsubmit: onSave },
       h('h2', {}, t('Abstände der Phasen')),
       h('p', { class: 'muted small' }, t('Nach so vielen Tagen kommt eine Karte in der jeweiligen Phase wieder dran. Wer Phase 6 besteht, hat das Wort gelernt.')),

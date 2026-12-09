@@ -46,12 +46,12 @@ export function tn(count, one, many, vars = {}) {
   return t(count === 1 ? one : many, { n: count, ...vars });
 }
 
-// Sprache beim allerersten Start: wie das Gerät, sonst Deutsch.
+// Sprache beim allerersten Start: wie das Gerät, sonst Englisch.
 // languages z. B. ['en-US', 'de'] (aus navigator.languages)
 export function detectLang(languages = []) {
   for (const entry of languages) {
     const code = String(entry).toLowerCase().slice(0, 2);
     if (UI_LANGS.some((l) => l.code === code)) return code;
   }
-  return 'de';
+  return 'en';
 }

@@ -5,6 +5,7 @@ import { h, mount } from '../ui.js';
 import { TOPICS } from '../../data/starter-es.js';
 import { saveProfile, saveSettings } from '../db.js';
 import { t } from '../i18n.js';
+import { uiLangChoice } from '../ui-lang-choice.js';
 
 export const GOALS = [
   { id: 'urlaub', label: 'Urlaub und Reisen', topics: ['urlaub', 'essen', 'alltag'] },
@@ -91,7 +92,9 @@ export function render(main, ctx) {
     h('h1', {}, '¡Bienvenido!'),
     h('section', { class: 'panel' },
       h('p', { class: 'lead' }, t('Schön, dass du da bist. Drei kurze Fragen, dann geht es los.')),
-      h('p', { class: 'muted small' }, t('Alles lässt sich später unter Einstellungen ändern. Deine Antworten bleiben auf diesem Gerät.'))
+      h('p', { class: 'muted small' }, t('Alles lässt sich später unter Einstellungen ändern. Deine Antworten bleiben auf diesem Gerät.')),
+      h('h2', {}, t('Sprache der App')),
+      uiLangChoice(ctx.chooseLang)
     ),
     h('section', { class: 'panel' },
       profileForm({

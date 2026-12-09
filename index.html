@@ -21,7 +21,21 @@
   <a class="skip-link" href="#main" data-i18n="Zum Inhalt springen">Zum Inhalt springen</a>
   <header class="app-header">
     <span class="app-name">Sprachapp</span>
-    <div id="lang-switch"></div>
+    <div class="header-actions">
+      <div id="target-switch"></div>
+      <a href="#einstellungen" class="gear-button" aria-label="Einstellungen" data-i18n-label="Einstellungen">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <rect x="10.4" y="1.5" width="3.2" height="21" rx="1"/>
+            <rect x="10.4" y="1.5" width="3.2" height="21" rx="1" transform="rotate(45 12 12)"/>
+            <rect x="10.4" y="1.5" width="3.2" height="21" rx="1" transform="rotate(90 12 12)"/>
+            <rect x="10.4" y="1.5" width="3.2" height="21" rx="1" transform="rotate(135 12 12)"/>
+            <circle cx="12" cy="12" r="7.2"/>
+          </g>
+          <circle class="gear-hole" cx="12" cy="12" r="3"/>
+        </svg>
+      </a>
+    </div>
   </header>
   <main id="main" tabindex="-1">
     <p class="muted">Wird geladen …</p>
@@ -31,7 +45,6 @@
     <a href="#karten" data-i18n="Karten">Karten</a>
     <a href="#grammatik" data-i18n="Grammatik">Grammatik</a>
     <a href="#fortschritt" data-i18n="Fortschritt">Fortschritt</a>
-    <a href="#einstellungen" data-i18n="Einstellungen">Einstellungen</a>
   </nav>
   <noscript>Diese App braucht JavaScript.</noscript>
 </body>

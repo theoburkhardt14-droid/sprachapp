@@ -61,9 +61,30 @@ body {
   gap: 12px;
 }
 
-/* Sprachknopf mit Flagge */
+/* Kopfzeile rechts: Flagge der Lernsprache und Zahnrad */
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.onboarding .header-actions { display: none; }
 .lang-switch { position: relative; }
-.lang-button,
+.target-button,
+.gear-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.target-button:hover,
+.gear-button:hover { border-color: var(--accent); color: var(--accent); }
+.gear-button[aria-current='page'] { border-color: var(--accent); color: var(--accent); }
+.gear-hole { fill: var(--surface); }
+.menu-title { padding: 6px 12px 2px; }
+.menu-note { padding: 6px 12px; }
 .lang-option {
   display: flex;
   align-items: center;
@@ -78,7 +99,6 @@ body {
   font-size: 0.95rem;
   cursor: pointer;
 }
-.lang-button:hover { border-color: var(--accent); }
 .flag {
   width: 28px;
   height: 18px;
@@ -110,6 +130,21 @@ body {
 .lang-option:hover,
 .lang-option:focus-visible { background: var(--accent-soft); }
 .lang-option[aria-current='true'] { font-weight: 600; }
+
+/* Sprache der App: zwei Knöpfe nebeneinander */
+.lang-choice { display: flex; gap: 10px; flex-wrap: wrap; }
+.lang-choice .lang-option {
+  flex: 1 1 140px;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.lang-choice .lang-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
 .app-name {
   font-family: var(--font-serif);
   font-size: 1.1rem;
@@ -391,14 +426,14 @@ select {
 .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .filter-row > * { flex: 1 1 200px; }
 
-/* Fünf Menüpunkte: auf schmalen Handys etwas kleinere Schrift */
+/* Vier Menüpunkte: auf schmalen Handys etwas kleinere Schrift */
 @media (max-width: 480px) {
-  .tabbar a { padding: 16px 2px; font-size: 0.78rem; }
+  .tabbar a { padding: 16px 2px; font-size: 0.88rem; }
 }
 
 @media (max-width: 380px) {
   .interval-grid { grid-template-columns: repeat(2, 1fr); }
-  .tabbar a { font-size: 0.7rem; }
+  .tabbar a { font-size: 0.8rem; }
   .term { font-size: 1.7rem; }
 }
 

@@ -4,7 +4,7 @@
 // Ohne Internet liefert er die Kopie aus.
 // Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
 
-const CACHE_VERSION = 'sprachapp-v15';
+const CACHE_VERSION = 'sprachapp-v16';
 
 const FILES = [
   './',
@@ -15,7 +15,8 @@ const FILES = [
   './js/ui.js',
   './js/i18n.js',
   './js/i18n-en.js',
-  './js/lang-switch.js',
+  './js/target-switch.js',
+  './js/ui-lang-choice.js',
   './js/localize.js',
   './js/db.js',
   './js/srs.js',
@@ -70,6 +71,7 @@ const FILES = [
   './icons/apple-touch-icon.png',
   './icons/flag-de.svg',
   './icons/flag-gb.svg',
+  './icons/flag-es.svg',
 ];
 
 self.addEventListener('install', (event) => {

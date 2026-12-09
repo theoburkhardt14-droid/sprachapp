@@ -47,12 +47,12 @@ test('setLang nimmt nur bekannte Sprachen an', () => {
   assert.equal(langInfo().name, 'Deutsch');
 });
 
-test('detectLang folgt der Gerätesprache, sonst Deutsch', () => {
+test('detectLang folgt der Gerätesprache, sonst Englisch', () => {
   assert.equal(detectLang(['en-US', 'de-DE']), 'en');
   assert.equal(detectLang(['de-AT']), 'de');
   assert.equal(detectLang(['fr-FR', 'en-GB']), 'en');
-  assert.equal(detectLang(['fr-FR']), 'de');
-  assert.equal(detectLang([]), 'de');
+  assert.equal(detectLang(['fr-FR']), 'en');
+  assert.equal(detectLang([]), 'en');
 });
 
 test('Einstellung uiLang: de, en oder null (= wie das Gerät)', () => {

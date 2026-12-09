@@ -2,7 +2,7 @@
 
 import { getAll, syncStarter, loadSettings, saveSettings, loadProfile, requestPersistence } from './db.js';
 import { setLang, getLang, detectLang, t } from './i18n.js';
-import { renderLangSwitch } from './lang-switch.js';
+import { renderTargetSwitch } from './target-switch.js';
 import { STARTER_DECK, STARTER_VERSION, starterCardsSince } from '../data/starter-es.js';
 import * as learnView from './views/learn.js';
 import * as cardsView from './views/cards.js';
@@ -43,8 +43,16 @@ const ctx = {
     ctx.data = { decks, cards, progress, settings, profile, lessonProgress, activity };
   },
   // Daten neu laden und aktuellen Bildschirm neu zeichnen
+  // Sprache der App wechseln (Einstellungen, erster Start)
+  chooseLang: (code) => chooseLang(code),
   async refresh() {
     await ctx.reload();
+    // Noch keine Sprache gewählt: einmal die Gerätesprache speichern (sonst Englisch)
+    if (!ctx.data.settings.uiLang) {
+      const device = navigator.languages?.length ? navigator.languages : [navigator.language];
+      await saveSettings({ ...ctx.data.settings, uiLang: detectLang(device) });
+      await ctx.reload();
+    }
     showRoute();
   },
 };
@@ -55,21 +63,20 @@ function currentRoute() {
   return routes[name] ? { name, params } : { name: 'lernen', params: [] };
 }
 
-// Sprache der Oberfläche: gewählte Sprache, sonst wie das Gerät
+// Sprache der Oberfläche (beim ersten Start aus der Gerätesprache gespeichert, siehe start)
 function applyLang() {
-  const device = navigator.languages?.length ? navigator.languages : [navigator.language];
-  setLang(ctx.data.settings.uiLang ?? detectLang(device));
+  setLang(ctx.data.settings.uiLang);
   document.documentElement.lang = getLang();
   // Feste Texte in index.html tragen ihren deutschen Text in data-i18n
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
-  renderLangSwitch(document.getElementById('lang-switch'), chooseLang);
+  renderTargetSwitch(document.getElementById('target-switch'));
 }
 
 async function chooseLang(code) {
   await saveSettings({ ...ctx.data.settings, uiLang: code });
   await ctx.refresh();
-  document.querySelector('.lang-button')?.focus();
+  document.querySelector('.lang-option[aria-pressed="true"]')?.focus();
 }
 
 function showRoute() {
@@ -79,7 +86,7 @@ function showRoute() {
   document.body.classList.toggle('onboarding', onboarding);
   const { name, params } = currentRoute();
   const navName = navFor[name] ?? name;
-  for (const link of document.querySelectorAll('nav a')) {
+  for (const link of document.querySelectorAll('nav a, .gear-button')) {
     if (link.getAttribute('href') === `#${navName}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }

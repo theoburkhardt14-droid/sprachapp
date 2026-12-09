@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS = {
   slowSpeech: false,
   showIpa: true, // Lautschrift anzeigen
   dailyGoal: 20, // Antworten pro Tag, 0 = kein Tagesziel
-  uiLang: null, // Sprache der Oberfläche: 'de' | 'en', null = wie das Gerät
+  uiLang: null, // Sprache der Oberfläche: 'de' | 'en', null = noch nicht gewählt (beim Start aus der Gerätesprache gesetzt)
 };
 
 let dbPromise = null;
