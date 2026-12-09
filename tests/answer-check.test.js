@@ -87,3 +87,12 @@ test('einzelner Text statt Liste und leere Lösungen', () => {
   assert.equal(checkAnswer('gato', ['', 'gato']).result, 'correct');
   assert.equal(checkAnswer('gato', []).result, 'wrong');
 });
+
+test('Französisch: Apostrophe zählen gleich, optionaler Artikel mit Apostroph', () => {
+  assert.equal(normalize('L’eau'), "l'eau");
+  assert.equal(normalize("l' eau"), "l'eau");
+  assert.equal(checkAnswer("l'eau", ["(l')eau"]).correct, true);
+  assert.equal(checkAnswer('l’eau', ["(l')eau"]).correct, true);
+  assert.equal(checkAnswer('eau', ["(l')eau"]).correct, true);
+  assert.equal(checkAnswer("j'ai", ["j'ai"]).correct, true);
+});

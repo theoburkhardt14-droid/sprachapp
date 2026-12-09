@@ -1,12 +1,13 @@
 // Bildschirm "Einstellungen": Abstände, Abfrage, Sicherung.
 
-import { h, mount } from '../ui.js';
+import { h, mount, directionLabel, langName } from '../ui.js';
 import { DEFAULT_INTERVALS, MAX_PHASE } from '../srs.js';
 import { saveSettings } from '../db.js';
 import { downloadBackup, importBackupText } from '../backup.js';
 import { profileForm } from './welcome.js';
 import { speak, speechAvailable, currentVoice } from '../speech.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
+import { getTarget, targetInfo, speechVariant } from '../languages.js';
 import { uiLangChoice } from '../ui-lang-choice.js';
 
 // Einstellungen sind kein Menüpunkt unten: zurück dahin, wo man herkam
@@ -24,9 +25,12 @@ export function render(main, ctx) {
   );
   const newPerSession = h('input', { type: 'number', id: 'new-per', min: 0, max: 50, step: 1, inputmode: 'numeric', value: s.newPerSession });
   const dailyGoal = h('input', { type: 'number', id: 'daily-goal', min: 0, max: 500, step: 1, inputmode: 'numeric', value: s.dailyGoal });
+  // Richtungen mit den Namen der Lernsprache und der angezeigten Übersetzung
+  const shownBase = getLang() === 'en' ? 'en' : 'de';
+  const info = targetInfo();
   const directions = [
-    ['toBase', t('Spanisch → Deutsch')],
-    ['toTarget', t('Deutsch → Spanisch')],
+    ['toBase', directionLabel('toBase', getTarget(), shownBase)],
+    ['toTarget', directionLabel('toTarget', getTarget(), shownBase)],
     ['both', t('Beide Richtungen')],
   ].map(([value, label]) =>
     h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'direction', value, checked: s.direction === value }), label)
@@ -69,7 +73,8 @@ export function render(main, ctx) {
 
   function readSpeechForm() {
     return {
-      pronunciation: main.querySelector('input[name="pronunciation"]:checked')?.value,
+      // Aussprache-Auswahl gibt es nur bei Spanisch, sonst bleibt der gespeicherte Wert
+      pronunciation: main.querySelector('input[name="pronunciation"]:checked')?.value ?? s.pronunciation,
       autoSpeak: autoSpeak.checked,
       slowSpeech: slowSpeech.checked,
       showIpa: showIpa.checked,
@@ -81,15 +86,15 @@ export function render(main, ctx) {
       voiceInfo.textContent = t('Dieser Browser kann nicht vorlesen.');
       return;
     }
-    const voice = currentVoice(readSpeechForm().pronunciation);
+    const voice = currentVoice(speechVariant(readSpeechForm()));
     voiceInfo.textContent = voice
       ? t('Stimme: {name} ({lang})', { name: voice.name, lang: voice.lang })
-      : t('Keine spanische Stimme gefunden. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen (mit Sprachausgabe). Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.');
+      : t('Keine Stimme für {lang} gefunden. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → {lang} hinzufügen (mit Sprachausgabe). Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.', { lang: langName(getTarget()) });
   }
 
   function testVoice() {
     const f = readSpeechForm();
-    speak('Hola, ¿qué tal? Me gusta aprender español.', { variant: f.pronunciation, slow: f.slowSpeech });
+    speak(info.sample, { variant: speechVariant(f), slow: f.slowSpeech });
     describeVoice();
   }
 
@@ -157,17 +162,17 @@ export function render(main, ctx) {
       ),
       h('fieldset', {}, h('legend', {}, t('Abfragerichtung')), directions),
       h('label', { class: 'choice' }, typo, t('Kleine Tippfehler verzeihen')),
-      h('label', { class: 'choice' }, cloze, t('Manchmal als Lückentext abfragen (Richtung Spanisch)')),
+      h('label', { class: 'choice' }, cloze, t('Manchmal als Lückentext abfragen (Richtung {lang})', { lang: langName(getTarget()) })),
       message,
       h('button', { type: 'submit', class: 'primary' }, t('Speichern'))
     ),
 
     h('form', { class: 'panel', onsubmit: onSaveSpeech },
       h('h2', {}, t('Aussprache')),
-      h('fieldset', {}, h('legend', {}, t('Stimme und Lautschrift')), pronunciation),
+      info.variants ? h('fieldset', {}, h('legend', {}, t('Stimme und Lautschrift')), pronunciation) : null,
       h('label', { class: 'choice' }, autoSpeak, t('Wörter automatisch vorlesen')),
       h('label', { class: 'choice' }, slowSpeech, t('Langsamer sprechen')),
-      h('label', { class: 'choice' }, showIpa, t('Lautschrift anzeigen')),
+      info.ipa ? h('label', { class: 'choice' }, showIpa, t('Lautschrift anzeigen')) : null,
       voiceInfo,
       speechMessage,
       h('div', { class: 'row' },

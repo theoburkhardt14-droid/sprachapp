@@ -4,7 +4,7 @@
 
 import { h } from '../ui.js';
 import { t } from '../i18n.js';
-import { TOPICS } from '../../data/starter-es.js';
+import { TOPICS } from '../../data/topics.js';
 import { PACK_LEVELS } from '../packs.js';
 
 // Name eines Themas in der Sprache der Oberfläche

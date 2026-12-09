@@ -1,22 +1,17 @@
 // Flagge oben rechts: zeigt, welche Sprache man lernt.
-// Ein Tipp öffnet eine kleine Auswahl. Im Moment gibt es nur Spanisch,
-// weitere Lernsprachen kommen später einfach in TARGET_LANGS dazu.
+// Ein Tipp öffnet eine kleine Auswahl mit allen Lernsprachen (siehe js/languages.js).
 
 import { h, mount } from './ui.js';
 import { t } from './i18n.js';
-
-// name ist der deutsche Text, er geht zur Anzeige durch t()
-export const TARGET_LANGS = [
-  { code: 'es', name: 'Spanisch', flag: 'icons/flag-es.svg' },
-];
+import { TARGET_LANGS, targetInfo } from './languages.js';
 
 function flagImg(lang) {
   return h('img', { class: 'flag', src: lang.flag, alt: '', width: 28, height: 18 });
 }
 
-// container: Element im Kopf der Seite
-export function renderTargetSwitch(container, currentCode = 'es') {
-  const current = TARGET_LANGS.find((l) => l.code === currentCode) ?? TARGET_LANGS[0];
+// container: Element im Kopf der Seite. onChoose(code) speichert die neue Lernsprache.
+export function renderTargetSwitch(container, currentCode, onChoose) {
+  const current = targetInfo(currentCode);
 
   const menu = h('ul', { class: 'lang-menu', id: 'target-menu', hidden: true },
     h('li', { class: 'menu-title muted small' }, t('Ich lerne')),
@@ -26,7 +21,10 @@ export function renderTargetSwitch(container, currentCode = 'es') {
           type: 'button',
           class: 'lang-option',
           'aria-current': lang.code === current.code ? 'true' : null,
-          onclick: () => close(),
+          onclick: () => {
+            close();
+            if (lang.code !== current.code) onChoose(lang.code);
+          },
         }, flagImg(lang), t(lang.name))
       )
     ),

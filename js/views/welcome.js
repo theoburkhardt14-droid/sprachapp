@@ -2,7 +2,8 @@
 // Das Formular wird auch in den Einstellungen benutzt (profileForm).
 
 import { h, mount } from '../ui.js';
-import { TOPICS } from '../../data/starter-es.js';
+import { TOPICS } from '../../data/topics.js';
+import { TARGET_LANGS, getTarget, targetInfo } from '../languages.js';
 import { saveProfile, saveSettings } from '../db.js';
 import { t } from '../i18n.js';
 import { uiLangChoice } from '../ui-lang-choice.js';
@@ -11,7 +12,7 @@ export const GOALS = [
   { id: 'urlaub', label: 'Urlaub und Reisen', topics: ['urlaub', 'essen', 'alltag'] },
   { id: 'auslandssemester', label: 'Auslandssemester', topics: ['studium', 'alltag', 'essen'] },
   { id: 'freizeit', label: 'Freizeit und neue Kontakte', topics: ['sport', 'alltag', 'essen'] },
-  { id: 'allgemein', label: 'Einfach Spanisch lernen', topics: TOPICS.map((topic) => topic.id) },
+  { id: 'allgemein', label: 'Einfach so, aus Interesse', topics: TOPICS.map((topic) => topic.id) },
 ];
 
 export const PACES = [
@@ -67,7 +68,7 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
     'form',
     { class: 'profile-form', onsubmit: onSubmit },
     h('fieldset', {},
-      h('legend', {}, t('Wofür lernst du Spanisch?')),
+      h('legend', {}, t('Wofür lernst du {lang}?', { lang: t(targetInfo().name) })),
       GOALS.map((g, i) => h('label', { class: 'choice' }, goalRadios[i], t(g.label)))
     ),
     h('fieldset', {},
@@ -86,15 +87,33 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
   );
 }
 
+// Auswahl der Lernsprache beim ersten Start (gleiche Knöpfe wie bei der Sprache der App)
+function targetChoice(onChoose) {
+  return h('div', { class: 'lang-choice', role: 'group', 'aria-label': t('Welche Sprache möchtest du lernen?') },
+    TARGET_LANGS.map((lang) =>
+      h('button', {
+        type: 'button',
+        class: 'lang-option',
+        'aria-pressed': String(lang.code === getTarget()),
+        onclick: () => {
+          if (lang.code !== getTarget()) onChoose(lang.code);
+        },
+      }, h('img', { class: 'flag', src: lang.flag, alt: '', width: 28, height: 18 }), t(lang.name))
+    )
+  );
+}
+
 export function render(main, ctx) {
   mount(
     main,
-    h('h1', {}, '¡Bienvenido!'),
+    h('h1', { lang: getTarget() }, targetInfo().welcome),
     h('section', { class: 'panel' },
       h('p', { class: 'lead' }, t('Schön, dass du da bist. Drei kurze Fragen, dann geht es los.')),
       h('p', { class: 'muted small' }, t('Alles lässt sich später unter Einstellungen ändern. Deine Antworten bleiben auf diesem Gerät.')),
       h('h2', {}, t('Sprache der App')),
-      uiLangChoice(ctx.chooseLang)
+      uiLangChoice(ctx.chooseLang),
+      // Mehr als eine Lernsprache: zuerst wählen, welche
+      TARGET_LANGS.length > 1 ? [h('h2', {}, t('Welche Sprache möchtest du lernen?')), targetChoice(ctx.chooseTarget)] : null
     ),
     h('section', { class: 'panel' },
       profileForm({

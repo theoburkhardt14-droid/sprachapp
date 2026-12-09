@@ -106,3 +106,10 @@ test('pickVoice: Ersatzstimme und keine spanische Stimme', () => {
   assert.equal(pickVoice([voices[0]], 'es-ES'), null);
   assert.equal(pickVoice([], 'es-ES'), null);
 });
+
+test('pickVoice: französische Stimme, sonst keine', () => {
+  const list = [...voices, { name: 'Amélie', lang: 'fr-CA' }, { name: 'Thomas', lang: 'fr-FR' }];
+  assert.equal(pickVoice(list, 'fr-FR').name, 'Thomas');
+  assert.equal(pickVoice([...voices, { name: 'Amélie', lang: 'fr_CA' }], 'fr-FR').name, 'Amélie');
+  assert.equal(pickVoice(voices, 'fr-FR'), null);
+});

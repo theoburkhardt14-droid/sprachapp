@@ -7,16 +7,18 @@
 //   kv        Einstellungen und Meta   Schlüssel: key
 //   lessonProgress  Lernstand der Grammatik-Lektionen   Schlüssel: lessonId (ab DB-Version 2)
 //   activity  Tagesprotokoll (Antworten je Tag)        Schlüssel: date (ab DB-Version 3)
-//   badges    erreichte Abzeichen der Wort-Pakete      Schlüssel: key, z. B. "A1|sport" (ab DB-Version 4)
+//   badges    erreichte Abzeichen der Wort-Pakete      Schlüssel: key, z. B. "es|A1|sport" (ab DB-Version 4,
+//             mit Sprache ab DB-Version 5)
 //
 // Wenn sich der Aufbau ändert: DB_VERSION erhöhen und in onupgradeneeded ergänzen.
 
 import { DEFAULT_INTERVALS, normalizeIntervals } from './srs.js';
 import { recordAnswer, emptyDay } from './progress.js';
+import { upgradeBadgeKey } from './languages.js';
 
 const DB_NAME = 'sprachapp';
-const DB_VERSION = 4;
-export const SCHEMA_VERSION = 4;
+const DB_VERSION = 5;
+export const SCHEMA_VERSION = 5;
 
 export const DEFAULT_SETTINGS = {
   intervals: DEFAULT_INTERVALS,
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS = {
   slowSpeech: false,
   showIpa: true, // Lautschrift anzeigen
   dailyGoal: 20, // Antworten pro Tag, 0 = kein Tagesziel
+  targetLang: 'es', // Lernsprache (siehe js/languages.js)
   uiLang: null, // Sprache der Oberfläche: 'de' | 'en', null = noch nicht gewählt (beim Start aus der Gerätesprache gesetzt)
 };
 
@@ -38,7 +41,7 @@ export function openDb() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result;
       if (!db.objectStoreNames.contains('decks')) db.createObjectStore('decks', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('cards')) {
@@ -54,6 +57,20 @@ export function openDb() {
       if (!db.objectStoreNames.contains('activity')) db.createObjectStore('activity', { keyPath: 'date' });
       // Version 4: Abzeichen der Wort-Pakete (bleiben für immer)
       if (!db.objectStoreNames.contains('badges')) db.createObjectStore('badges', { keyPath: 'key' });
+      // Version 5: Abzeichen bekommen die Lernsprache in den Schlüssel ("A1|sport" → "es|A1|sport")
+      if (event.oldVersion >= 4 && event.oldVersion < 5) {
+        const store = request.transaction.objectStore('badges');
+        store.openCursor().onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (!cursor) return;
+          const key = upgradeBadgeKey(cursor.value.key);
+          if (key !== cursor.value.key) {
+            store.put({ ...cursor.value, key });
+            cursor.delete();
+          }
+          cursor.continue();
+        };
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -161,6 +178,7 @@ export function cleanSettings(raw = {}) {
     showIpa: Boolean(s.showIpa),
     dailyGoal: Math.min(500, Math.max(0, Math.round(Number(s.dailyGoal) || 0))),
     uiLang: ['de', 'en'].includes(s.uiLang) ? s.uiLang : null,
+    targetLang: typeof s.targetLang === 'string' && /^[a-z]{2}$/.test(s.targetLang) ? s.targetLang : 'es',
   };
 }
 
@@ -195,9 +213,12 @@ export async function saveProfile(profile) {
 
 // Legt beim ersten Start die Startliste an und ergänzt später neue Wörter.
 // Bereits vorhandene Karten (auch selbst bearbeitete) werden nie überschrieben.
+// Jede Lernsprache hat ihre eigene Startliste mit eigener Version (meta.starterVersions[deck.id]).
+// Ältere Daten kannten nur Spanisch: meta.starterVersion gilt dann für "es-start".
 export async function syncStarter(deck, version, cardsSince) {
   const meta = (await get('kv', 'meta'))?.value ?? {};
-  const known = meta.starterVersion ?? (meta.seeded ? 1 : 0);
+  const legacy = deck.id === 'es-start' ? meta.starterVersion ?? (meta.seeded ? 1 : 0) : 0;
+  const known = meta.starterVersions?.[deck.id] ?? legacy;
   if (known >= version) return 0;
 
   const existingDeck = await get('decks', deck.id);
@@ -206,7 +227,8 @@ export async function syncStarter(deck, version, cardsSince) {
   const existingIds = new Set((await getAll('cards')).map((c) => c.id));
   const toAdd = cardsSince(known).filter((c) => !existingIds.has(c.id));
   await putMany('cards', toAdd);
-  await put('kv', { key: 'meta', value: { ...meta, schemaVersion: SCHEMA_VERSION, starterVersion: version } });
+  const starterVersions = { ...(meta.starterVersions ?? {}), [deck.id]: version };
+  await put('kv', { key: 'meta', value: { ...meta, schemaVersion: SCHEMA_VERSION, starterVersions } });
   return toAdd.length;
 }
 

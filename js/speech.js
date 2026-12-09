@@ -4,7 +4,13 @@
 export const VOICE_PREFS = {
   'es-ES': ['es-ES'],
   latam: ['es-MX', 'es-US', 'es-419', 'es-CO', 'es-AR', 'es-CL'],
+  'fr-FR': ['fr-FR', 'fr-BE', 'fr-CH', 'fr-CA'],
 };
+
+// Sprache einer Aussprache-Variante: 'latam' → 'es', 'fr-FR' → 'fr'
+function baseOf(variant) {
+  return variant === 'latam' ? 'es' : String(variant).slice(0, 2).toLowerCase();
+}
 
 export function speechAvailable() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -23,13 +29,13 @@ export function pickVoice(voices, variant = 'es-ES', { online = true } = {}) {
     const match = usable(voices.filter((v) => langOf(v) === pref));
     if (match.length) return online ? match[0] : best(match);
   }
-  // Irgendeine spanische Stimme. Bei Lateinamerika möglichst nicht es-ES.
-  const spanish = usable(voices.filter((v) => langOf(v).startsWith('es')));
+  // Irgendeine Stimme der Sprache. Bei Lateinamerika möglichst nicht es-ES.
+  const sameLang = usable(voices.filter((v) => langOf(v).startsWith(baseOf(variant))));
   if (variant === 'latam') {
-    const notSpain = spanish.filter((v) => langOf(v) !== 'es-es');
+    const notSpain = sameLang.filter((v) => langOf(v) !== 'es-es');
     if (notSpain.length) return notSpain[0];
   }
-  return spanish[0] ?? null;
+  return sameLang[0] ?? null;
 }
 
 let cachedVoices = [];
@@ -57,7 +63,7 @@ export function speak(text, { variant = 'es-ES', slow = false } = {}) {
   synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   const voice = currentVoice(variant);
-  utterance.lang = voice?.lang ?? (variant === 'latam' ? 'es-MX' : 'es-ES');
+  utterance.lang = voice?.lang ?? (variant === 'latam' ? 'es-MX' : variant);
   if (voice) utterance.voice = voice;
   utterance.rate = slow ? 0.7 : 0.95;
   synth.speak(utterance);

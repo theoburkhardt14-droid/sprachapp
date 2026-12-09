@@ -24,18 +24,9 @@ import { B2_WORDS_3 } from './starter-es-b2-3.js';
 
 export const STARTER_VERSION = 8;
 
-export const TOPICS = [
-  { id: 'alltag', label: 'Alltag' },
-  { id: 'essen', label: 'Essen & Trinken' },
-  { id: 'urlaub', label: 'Reisen & Urlaub' },
-  { id: 'studium', label: 'Studium & Auslandssemester' },
-  { id: 'sport', label: 'Sport & Freizeit' },
-  // ab Version 3 (A2 und B1)
-  { id: 'arbeit', label: 'Arbeit & Beruf' },
-  { id: 'gesundheit', label: 'Gesundheit & Körper' },
-  { id: 'wohnen', label: 'Wohnen & Haushalt' },
-  { id: 'gefuehle', label: 'Gefühle & Beziehungen' },
-];
+// Themen gelten für alle Lernsprachen (siehe data/topics.js)
+import { TOPICS } from './topics.js';
+export { TOPICS };
 
 export const STARTER_DECK = {
   id: 'es-start',

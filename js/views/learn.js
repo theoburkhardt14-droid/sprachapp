@@ -18,18 +18,18 @@ import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable, stopSpeaking } from '../speech.js';
 import { ipaFor } from '../ipa.js';
 import { dueLessons, nextLesson } from '../grammar.js';
-import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { goalPanel } from './progress.js';
 import { t, tn, getLang } from '../i18n.js';
 import { localizeCard, localizeLesson } from '../localize.js';
 import { GRAMMAR_EN } from '../../data/grammar-en.js';
 import { STARTER_EN } from '../../data/starter-en.js';
+import { getTarget, targetInfo, speechVariant } from '../languages.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
 // Nichts zu wiederholen: die nächste empfohlene Lektion im Grammatik-Pfad zeigen
 function nextGrammarPanel(data) {
-  const lesson = nextLesson(GRAMMAR_LESSONS, data.lessonProgress ?? []);
+  const lesson = nextLesson(targetInfo().grammar, data.lessonProgress ?? []);
   if (!lesson) return null;
   return h('section', { class: 'panel' },
     h('h2', {}, t('Grammatik als Nächstes')),
@@ -124,7 +124,7 @@ function showOverview(main, ctx) {
     : null;
 
   // Fällige Grammatik-Lektionen
-  const lessonsDue = dueLessons(GRAMMAR_LESSONS, data.lessonProgress ?? [], today);
+  const lessonsDue = dueLessons(targetInfo().grammar, data.lessonProgress ?? [], today);
   const grammarPanel = lessonsDue.length
     ? h('section', { class: 'panel' },
         h('h2', {}, t('Grammatik wiederholen')),
@@ -138,7 +138,7 @@ function showOverview(main, ctx) {
   const both = data.settings.direction === 'both';
   const shownBase = getLang() === 'en' ? 'en' : 'de';
   const directionNote = t(both ? 'Abfrage: {direction} und umgekehrt · ändern unter Einstellungen' : 'Abfrage: {direction} · ändern unter Einstellungen', {
-    direction: directionLabel(both ? 'toBase' : data.settings.direction, 'es', shownBase),
+    direction: directionLabel(both ? 'toBase' : data.settings.direction, getTarget(), shownBase),
   });
 
   mount(
@@ -245,7 +245,7 @@ function runSession(main, ctx, type) {
 
   function showQuestion(item, card) {
     const deck = deckById.get(card.deckId);
-    const targetLang = deck?.targetLang ?? 'es';
+    const targetLang = deck?.targetLang ?? getTarget();
     const baseLang = card.shownLang ?? deck?.baseLang ?? 'de';
     const cloze = item.mode === 'cloze' ? parseCloze(card.example) : null;
     const solutions = solutionsFor(item, card, cloze);
@@ -447,7 +447,7 @@ function runSession(main, ctx, type) {
 // ---------- Aussprache ----------
 
 function sayText(text, settings) {
-  speak(text, { variant: settings.pronunciation, slow: settings.slowSpeech });
+  speak(text, { variant: speechVariant(settings), slow: settings.slowSpeech });
 }
 
 function sayTerm(card, settings) {
@@ -466,7 +466,7 @@ function speakButton(text, settings, label = t('Anhören')) {
 
 // Wort mit Lautschrift und Anhören-Knopf
 function termBlock(card, deck, settings, { compact = false } = {}) {
-  const lang = deck?.targetLang ?? 'es';
+  const lang = deck?.targetLang ?? getTarget();
   const ipa = settings.showIpa ? ipaFor(card, lang, settings.pronunciation) : '';
   const text = displayText(card.term);
   return h(
@@ -488,7 +488,7 @@ function exampleBlock(card, deck, settings) {
   return h(
     'div',
     { class: 'example' },
-    h('p', { lang: deck?.targetLang ?? 'es' }, sentence),
+    h('p', { lang: deck?.targetLang ?? getTarget() }, sentence),
     card.exampleTranslation ? h('p', { class: 'muted' }, card.exampleTranslation) : null,
     speakButton(sentence, settings, t('Satz anhören'))
   );

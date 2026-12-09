@@ -1,6 +1,6 @@
 // Bildschirm "Karten": alle Wörter ansehen, suchen, anlegen, bearbeiten, löschen.
 
-import { h, mount, formatDue } from '../ui.js';
+import { h, mount, formatDue, langName } from '../ui.js';
 import { displayText, normalize, stripAccents } from '../answer-check.js';
 import { parseCloze, progressKey } from '../session.js';
 import { toDateKey } from '../srs.js';
@@ -10,9 +10,14 @@ import { speak, speechAvailable } from '../speech.js';
 import { t, tn, getLang } from '../i18n.js';
 import { localizeCard } from '../localize.js';
 import { STARTER_EN } from '../../data/starter-en.js';
+import { getTarget, targetInfo, speechVariant } from '../languages.js';
 
-// Der Name wird gespeichert und beim Anzeigen mit t() übersetzt
-const OWN_DECK = { id: 'es-own', name: 'Eigene Wörter', kind: 'own', active: true, targetLang: 'es', baseLang: 'de', topics: [] };
+// "Eigene Wörter" je Lernsprache ("es-own", "fr-own").
+// Der Name wird gespeichert und beim Anzeigen mit t() übersetzt.
+function ownDeck() {
+  const lang = getTarget();
+  return { id: `${lang}-own`, name: 'Eigene Wörter', kind: 'own', active: true, targetLang: lang, baseLang: 'de', topics: [] };
+}
 
 // Gewählter Listen-Filter bleibt erhalten, solange die App offen ist
 let deckFilter = '';
@@ -39,9 +44,10 @@ function showList(main, ctx, query) {
   // Anzeige in der Sprache der Oberfläche; bearbeitet wird immer die gespeicherte Karte
   const lang = getLang();
   const shown = new Map(data.cards.map((c) => [c.id, localizeCard(c, lang, { en: STARTER_EN })]));
-  const sorted = [...data.cards].sort((a, b) =>
-    displayText(a.term).replace(/^(el|la|los|las) /, '').localeCompare(displayText(b.term).replace(/^(el|la|los|las) /, ''), 'es')
-  );
+  // Alphabetisch ohne Artikel
+  const { articles } = targetInfo();
+  const sortKey = (card) => displayText(card.term).replace(articles, '');
+  const sorted = [...data.cards].sort((a, b) => sortKey(a).localeCompare(sortKey(b), getTarget()));
 
   const list = h('ul', { class: 'card-list' });
   const count = h('p', { class: 'muted small', 'aria-live': 'polite' });
@@ -64,7 +70,7 @@ function showList(main, ctx, query) {
             'button',
             { class: 'card-row', onclick: () => showForm(main, ctx, card) },
             h('span', { class: 'card-row-main' },
-              h('strong', { lang: 'es' }, displayText(card.term)),
+              h('strong', { lang: getTarget() }, displayText(card.term)),
               h('span', { class: 'muted' }, shown.get(card.id).translations.map(displayText).join(' · '))
             ),
             h('span', { class: 'card-row-status small' },
@@ -80,7 +86,7 @@ function showList(main, ctx, query) {
   const search = h('input', {
     type: 'search',
     id: 'card-search',
-    placeholder: t('Suchen (Spanisch oder Deutsch)'),
+    placeholder: t('Suchen (Wort oder Übersetzung)'),
     value: query,
     oninput: (e) => fill(e.target.value),
   });
@@ -132,10 +138,10 @@ function showForm(main, ctx, card) {
   const isNew = !card;
   const c = card ?? { term: '', alternatives: [], translations: [], example: '', exampleTranslation: '', note: '' };
 
-  const term = h('input', { id: 'f-term', required: true, lang: 'es', value: c.term, autocapitalize: 'off', 'aria-describedby': 'f-term-hint' });
-  const alternatives = h('input', { id: 'f-alt', lang: 'es', value: (c.alternatives ?? []).join('; '), autocapitalize: 'off' });
+  const term = h('input', { id: 'f-term', required: true, lang: getTarget(), value: c.term, autocapitalize: 'off', 'aria-describedby': 'f-term-hint' });
+  const alternatives = h('input', { id: 'f-alt', lang: getTarget(), value: (c.alternatives ?? []).join('; '), autocapitalize: 'off' });
   const translations = h('input', { id: 'f-trans', required: true, value: c.translations.join('; '), 'aria-describedby': 'f-trans-hint' });
-  const example = h('textarea', { id: 'f-example', lang: 'es', rows: 2, 'aria-describedby': 'f-example-hint' });
+  const example = h('textarea', { id: 'f-example', lang: getTarget(), rows: 2, 'aria-describedby': 'f-example-hint' });
   example.value = c.example ?? '';
   const exampleTranslation = h('textarea', { id: 'f-example-tr', rows: 2 });
   exampleTranslation.value = c.exampleTranslation ?? '';
@@ -145,21 +151,23 @@ function showForm(main, ctx, card) {
   // Lautschrift: leer lassen = automatisch berechnet (steht als Platzhalter im Feld)
   const settings = ctx.data.settings;
   const ipa = h('input', { id: 'f-ipa', value: c.ipa ?? '', autocapitalize: 'off', spellcheck: 'false', 'aria-describedby': 'f-ipa-hint' });
-  const updateIpaHint = () => (ipa.placeholder = spanishIpa(term.value, settings.pronunciation) || '/…/');
+  const info = targetInfo();
+  const updateIpaHint = () => (ipa.placeholder = (info.ipa ? spanishIpa(term.value, settings.pronunciation) : '') || '/…/');
   term.addEventListener('input', updateIpaHint);
   updateIpaHint();
   const listen = speechAvailable()
     ? h('button', {
         type: 'button',
         class: 'speak',
-        onclick: () => speak(displayText(term.value), { variant: settings.pronunciation, slow: settings.slowSpeech }),
+        onclick: () => speak(displayText(term.value), { variant: speechVariant(settings), slow: settings.slowSpeech }),
       }, h('span', { 'aria-hidden': 'true', class: 'speak-icon' }), t('Anhören'))
     : null;
 
   // Listen-Auswahl. "Eigene Wörter" gibt es immer, auch wenn die Liste noch nicht existiert.
   const deckOptions = [...ctx.data.decks];
-  if (!deckOptions.some((d) => d.id === OWN_DECK.id)) deckOptions.push(OWN_DECK);
-  const selectedDeck = c.deckId ?? (deckFilter || OWN_DECK.id);
+  const own = ownDeck();
+  if (!deckOptions.some((d) => d.id === own.id)) deckOptions.push(own);
+  const selectedDeck = c.deckId ?? (deckFilter || own.id);
   const deckSelect = h('select', { id: 'f-deck' },
     deckOptions.map((d) => h('option', { value: d.id, selected: d.id === selectedDeck }, t(d.name)))
   );
@@ -168,7 +176,7 @@ function showForm(main, ctx, card) {
     e.preventDefault();
     const trans = splitList(translations.value);
     if (!term.value.trim() || trans.length === 0) {
-      message.textContent = t('Bitte das spanische Wort und mindestens eine Übersetzung eintragen.');
+      message.textContent = t('Bitte das Wort und mindestens eine Übersetzung eintragen.');
       return;
     }
     if (example.value.trim() && !parseCloze(example.value) && example.value.includes('{{')) {
@@ -176,7 +184,7 @@ function showForm(main, ctx, card) {
       return;
     }
     const deckId = deckSelect.value;
-    if (deckId === OWN_DECK.id && !ctx.data.decks.some((d) => d.id === OWN_DECK.id)) await put('decks', OWN_DECK);
+    if (deckId === own.id && !ctx.data.decks.some((d) => d.id === own.id)) await put('decks', own);
     const saved = {
       ...c,
       id: c.id ?? `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -206,12 +214,12 @@ function showForm(main, ctx, card) {
     main,
     h('h1', {}, isNew ? t('Neue Karte') : t('Karte bearbeiten')),
     h('form', { class: 'panel card-form', onsubmit: onSave },
-      field('f-term', t('Spanisch'), term, t('Optionale Teile in Klammern, z. B. „(el) libro“. Dann zählt auch „libro“.')),
+      field('f-term', langName(info.code), term, t('Optionale Teile in Klammern, z. B. „{full}“. Dann zählt auch „{short}“.', { full: info.examples.term, short: info.examples.short })),
       listen,
-      field('f-ipa', t('Lautschrift (optional)'), ipa, t('Leer lassen: Die App berechnet sie selbst (siehe Vorschlag im Feld). Nur bei Fremdwörtern nötig.')),
-      field('f-alt', t('Weitere spanische Varianten (optional)'), alternatives, t('Mehrere mit ; oder | trennen, z. B. „(la) computadora“.')),
+      info.ipa ? field('f-ipa', t('Lautschrift (optional)'), ipa, t('Leer lassen: Die App berechnet sie selbst (siehe Vorschlag im Feld). Nur bei Fremdwörtern nötig.')) : null,
+      field('f-alt', t('Weitere Varianten (optional)'), alternatives, t('Mehrere mit ; oder | trennen, z. B. „{example}“.', { example: info.examples.alt })),
       field('f-trans', t('Deutsch'), translations, t('Mehrere richtige Übersetzungen mit ; oder | trennen, z. B. „(das) Haus; (das) Zuhause“.')),
-      field('f-example', t('Beispielsatz (optional)'), example, t('Für den Lückentext das Wort in {{ }} setzen: „Leo un {{libro}}.“')),
+      field('f-example', t('Beispielsatz (optional)'), example, t('Für den Lückentext das Wort in {{ }} setzen: „{sentence}“', { sentence: info.examples.sentence })),
       field('f-example-tr', t('Übersetzung des Beispielsatzes (optional)'), exampleTranslation),
       field('f-note', t('Notiz (optional)'), note),
       field('f-deck', t('Liste'), deckSelect),

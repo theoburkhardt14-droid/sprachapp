@@ -7,7 +7,6 @@
 //   #grammatik/<lektion>/wiederholen   5 gemischte Übungen (für den Karteikasten)
 
 import { h, mount, formatDue } from '../ui.js';
-import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import {
   parseExercise,
   fullSentence,
@@ -27,10 +26,11 @@ import { speak, speechAvailable } from '../speech.js';
 import { t, getLang } from '../i18n.js';
 import { localizeLesson } from '../localize.js';
 import { GRAMMAR_EN } from '../../data/grammar-en.js';
+import { getTarget, targetInfo, speechVariant } from '../languages.js';
 
-// Lektionen in der Sprache der Oberfläche (Spanisch und Lernstand bleiben gleich)
+// Lektionen der Lernsprache, erklärt in der Sprache der Oberfläche (Übungssätze und Lernstand bleiben gleich)
 function shownLessons() {
-  return GRAMMAR_LESSONS.map((lesson) => localizeLesson(lesson, getLang(), { en: GRAMMAR_EN }));
+  return targetInfo().grammar.map((lesson) => localizeLesson(lesson, getLang(), { en: GRAMMAR_EN }));
 }
 
 export function render(main, ctx, [lessonId, mode] = []) {
@@ -59,8 +59,15 @@ const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · M
 function showList(main, ctx) {
   const today = toDateKey();
   const path = grammarPath(shownLessons(), ctx.data.lessonProgress ?? []);
-  const badges = grammarBadges(GRAMMAR_LESSONS, ctx.data.lessonProgress ?? []);
+  const badges = grammarBadges(targetInfo().grammar, ctx.data.lessonProgress ?? []);
   const levels = [...new Set(path.map((s) => s.lesson.level))];
+  if (!levels.length) {
+    return mount(
+      main,
+      h('h1', {}, t('Grammatik')),
+      h('section', { class: 'panel' }, h('p', {}, t('Für {lang} gibt es noch keine Grammatik-Lektionen. Sie kommen bald.', { lang: t(targetInfo().name) })))
+    );
+  }
   mount(
     main,
     h('h1', {}, t('Grammatik')),
@@ -115,7 +122,7 @@ function speakBtn(text, settings) {
     type: 'button',
     class: 'speak',
     'aria-label': `${t('Anhören')}: ${text}`,
-    onclick: () => speak(text, { variant: settings.pronunciation, slow: settings.slowSpeech }),
+    onclick: () => speak(text, { variant: speechVariant(settings), slow: settings.slowSpeech }),
   }, h('span', { class: 'speak-icon', 'aria-hidden': 'true' }), t('Anhören'));
 }
 
@@ -127,7 +134,7 @@ function renderBlock(block, settings) {
       h('table', { class: 'grammar-table' },
         h('thead', {}, h('tr', {}, block.head.map((cell) => h('th', { scope: 'col' }, cell)))),
         h('tbody', {}, block.rows.map((row) =>
-          h('tr', {}, row.map((cell, i) => (i === 0 ? h('th', { scope: 'row' }, cell) : h('td', { lang: 'es' }, cell))))
+          h('tr', {}, row.map((cell, i) => (i === 0 ? h('th', { scope: 'row' }, cell) : h('td', { lang: getTarget() }, cell))))
         ))
       )
     );
@@ -136,7 +143,7 @@ function renderBlock(block, settings) {
     return h('ul', { class: 'examples' },
       block.items.map(([es, meaning]) =>
         h('li', {},
-          h('div', {}, h('p', { lang: 'es' }, es), h('p', { class: 'muted small' }, meaning)),
+          h('div', {}, h('p', { lang: getTarget() }, es), h('p', { class: 'muted small' }, meaning)),
           speakBtn(es, settings)
         )
       )
@@ -204,7 +211,7 @@ function runRound(main, ctx, lesson, type) {
     const { exercise } = item;
     const parts = parseExercise(exercise);
     const input = h('input', {
-      type: 'text', id: 'answer', lang: 'es', autocomplete: 'off', autocorrect: 'off',
+      type: 'text', id: 'answer', lang: getTarget(), autocomplete: 'off', autocorrect: 'off',
       autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: t('Antwort'),
     });
     const form = h('form', {
@@ -223,7 +230,7 @@ function runRound(main, ctx, lesson, type) {
     );
     mount(main, header(), h('section', { class: 'panel card-view' },
       h('p', { class: 'eyebrow' }, item.kind === 'retry' ? t('Noch einmal') : t('Lückentext')),
-      h('p', { class: 'cloze', lang: 'es' }, parts.before, h('span', { class: 'gap', 'aria-label': t('Lücke') }, '_____'), parts.after),
+      h('p', { class: 'cloze', lang: getTarget() }, parts.before, h('span', { class: 'gap', 'aria-label': t('Lücke') }, '_____'), parts.after),
       exercise.hint ? h('p', { class: 'muted' }, `(${exercise.hint})`) : null,
       h('p', { class: 'muted small' }, exercise.translation),
       form
@@ -270,7 +277,7 @@ function runRound(main, ctx, lesson, type) {
     mount(main, header(), h('section', { class: `panel card-view feedback ${correct ? 'is-correct' : 'is-wrong'}`, 'aria-live': 'polite' },
       h('p', { class: 'feedback-title', role: 'status' }, title),
       !correct && answer.trim() ? h('p', {}, t('Deine Antwort:'), ' ', h('span', { class: 'your-answer' }, answer.trim())) : null,
-      h('p', { class: 'solution', lang: 'es' }, sentence),
+      h('p', { class: 'solution', lang: getTarget() }, sentence),
       h('p', { class: 'muted' }, exercise.translation),
       exercise.explain ? h('p', { class: 'note' }, exercise.explain) : null,
       h('div', { class: 'term-tools' }, speakBtn(sentence, settings)),

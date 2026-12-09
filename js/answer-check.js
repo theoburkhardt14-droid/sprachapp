@@ -13,10 +13,13 @@
 const PUNCTUATION = /[¿¡.,!?;:"“”„«»]/g;
 
 // Kleinbuchstaben, ohne Satzzeichen, einfache Leerzeichen.
+// Apostrophe (Französisch: l’eau, j’ai) zählen gleich, egal ob ’ oder ', und ohne Leerzeichen danach.
 export function normalize(text) {
   return String(text ?? '')
     .normalize('NFC')
     .toLowerCase()
+    .replace(/[’‘´`]/g, "'")
+    .replace(/'\s+/g, "'")
     .replace(PUNCTUATION, ' ')
     .replace(/\s+/g, ' ')
     .trim();

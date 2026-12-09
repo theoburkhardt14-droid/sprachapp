@@ -5,7 +5,7 @@ import { h, mount } from '../ui.js';
 import { toDateKey } from '../srs.js';
 import { activeDirections } from '../session.js';
 import { levelOverview, currentLevel, overallRatio, goalStatus, activityTotals, LEVELS } from '../progress.js';
-import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
+import { targetInfo } from '../languages.js';
 import { t, tn, locale } from '../i18n.js';
 import { grammarBadges } from '../grammar.js';
 import { badgeList, packGrid } from './badges.js';
@@ -49,7 +49,7 @@ export function render(main, ctx) {
     cards: data.cards,
     progress: data.progress,
     directions: activeDirections(data.settings.direction),
-    lessons: GRAMMAR_LESSONS,
+    lessons: targetInfo().grammar,
     lessonProgress: data.lessonProgress ?? [],
   });
   const current = currentLevel(overview);
@@ -102,7 +102,7 @@ export function render(main, ctx) {
       packGrid(packStates({ cards: data.cards, progress: data.progress, directions: activeDirections(data.settings.direction), decks: data.decks, earned: data.badges ?? [] })),
       h('p', { class: 'muted small' }, t('Ein Abzeichen je Thema und Niveau: 80 % der Wörter in Phase 3. Danach öffnet sich das nächste Niveau des Themas.')),
       h('h3', {}, t('Grammatik')),
-      badgeList(grammarBadges(GRAMMAR_LESSONS, data.lessonProgress ?? []).map((b) => ({
+      badgeList(grammarBadges(targetInfo().grammar, data.lessonProgress ?? []).map((b) => ({
         short: b.level,
         title: t('Grammatik {level}', { level: b.level }),
         ...b,

@@ -1,6 +1,7 @@
 // Bildschirm "Listen": eigene Wortlisten anlegen, pausieren, löschen, CSV importieren und exportieren.
 
 import { h, mount, downloadText, slug, csvLangName } from '../ui.js';
+import { getTarget } from '../languages.js';
 import { cardsFromCsv, cardsToCsv } from '../csv.js';
 import { put, putMany, deleteDeck } from '../db.js';
 import { toDateKey } from '../srs.js';
@@ -35,7 +36,7 @@ function newDeck(name) {
     name,
     kind: 'own',
     active: true,
-    targetLang: 'es',
+    targetLang: getTarget(),
     baseLang: 'de',
     topics: [],
     createdAt: toDateKey(),

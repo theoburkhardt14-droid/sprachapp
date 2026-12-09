@@ -6,7 +6,7 @@ import { activeDirections } from './session.js';
 import { toDateKey } from './srs.js';
 import { setLang, getLang, detectLang, t } from './i18n.js';
 import { renderTargetSwitch } from './target-switch.js';
-import { STARTER_DECK, STARTER_VERSION, starterCardsSince } from '../data/starter-es.js';
+import { TARGET_LANGS, setTarget, getTarget, dataForTarget, badgeKeyFor } from './languages.js';
 import * as learnView from './views/learn.js';
 import * as cardsView from './views/cards.js';
 import * as listsView from './views/lists.js';
@@ -44,12 +44,17 @@ const ctx = {
       getAll('activity'),
       getAll('badges'),
     ]);
-    ctx.data = { decks, cards, progress, settings, profile, lessonProgress, activity, badges, newBadges: [] };
+    // Nur die Daten der gewählten Lernsprache (siehe languages.js)
+    setTarget(settings.targetLang);
+    const all = { decks, cards, progress, settings, profile, lessonProgress, activity, badges };
+    ctx.data = { ...dataForTarget(all), newBadges: [] };
     await saveNewBadges();
   },
   // Daten neu laden und aktuellen Bildschirm neu zeichnen
   // Sprache der App wechseln (Einstellungen, erster Start)
   chooseLang: (code) => chooseLang(code),
+  // Lernsprache wechseln (Flagge oben, erster Start)
+  chooseTarget: (code) => chooseTarget(code),
   async refresh() {
     await ctx.reload();
     // Noch keine Sprache gewählt: einmal die Gerätesprache speichern (sonst Englisch)
@@ -69,9 +74,10 @@ async function saveNewBadges() {
   const packs = packStates({ cards: d.cards, progress: d.progress, directions: activeDirections(d.settings.direction), decks: d.decks, earned: d.badges });
   const keys = newlyEarned(packs, d.badges);
   if (!keys.length) return;
-  const rows = keys.map((key) => ({ key, earnedAt: toDateKey() }));
-  await putMany('badges', rows);
-  d.badges = [...d.badges, ...rows];
+  const today = toDateKey();
+  // Gespeichert wird mit Sprache ("fr|A1|sport"), in ctx.data stehen sie ohne
+  await putMany('badges', keys.map((key) => ({ key: badgeKeyFor(getTarget(), key), earnedAt: today })));
+  d.badges = [...d.badges, ...keys.map((key) => ({ key, earnedAt: today }))];
   d.newBadges = keys;
 }
 
@@ -88,7 +94,13 @@ function applyLang() {
   // Feste Texte in index.html tragen ihren deutschen Text in data-i18n
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
-  renderTargetSwitch(document.getElementById('target-switch'));
+  renderTargetSwitch(document.getElementById('target-switch'), getTarget(), chooseTarget);
+}
+
+async function chooseTarget(code) {
+  await saveSettings({ ...ctx.data.settings, targetLang: code });
+  await ctx.refresh();
+  document.querySelector('.target-button')?.focus();
 }
 
 async function chooseLang(code) {
@@ -115,7 +127,7 @@ function showRoute() {
 
 async function start() {
   try {
-    await syncStarter(STARTER_DECK, STARTER_VERSION, starterCardsSince);
+    for (const lang of TARGET_LANGS) await syncStarter(lang.deck, lang.version, lang.cardsSince);
     await ctx.reload();
     showRoute();
     // Bei jedem Bildschirmwechsel frisch laden, damit z. B. eine abgebrochene Runde schon zählt

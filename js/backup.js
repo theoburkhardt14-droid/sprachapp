@@ -2,6 +2,7 @@
 
 import { getAll, loadSettings, loadProfile, replaceAll, cleanSettings } from './db.js';
 import { t } from './i18n.js';
+import { upgradeBadgeKey } from './languages.js';
 
 export const BACKUP_FORMAT = 'sprachapp-backup';
 export const BACKUP_VERSION = 1;
@@ -84,7 +85,7 @@ export function validateBackup(data) {
     badges: Array.isArray(data.badges)
       ? data.badges
           .filter((b) => b && typeof b.key === 'string')
-          .map((b) => ({ key: b.key, earnedAt: typeof b.earnedAt === 'string' ? b.earnedAt : null }))
+          .map((b) => ({ key: upgradeBadgeKey(b.key), earnedAt: typeof b.earnedAt === 'string' ? b.earnedAt : null }))
       : [],
   };
 }
