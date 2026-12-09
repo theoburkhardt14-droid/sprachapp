@@ -10,6 +10,7 @@
 // Auch diese Datei ist "rein" und wird in tests/csv.test.js getestet.
 
 import { normalize, displayText } from './answer-check.js';
+import { t } from './i18n.js';
 
 // ---------- Lesen ----------
 
@@ -107,7 +108,7 @@ export function cardsFromCsv(
 ) {
   const rows = parseCsv(text);
   const errors = [];
-  if (rows.length === 0) return { cards: [], skipped: 0, errors: ['Die Datei ist leer.'] };
+  if (rows.length === 0) return { cards: [], skipped: 0, errors: [t('Die Datei ist leer.')] };
 
   // Überschrift erkennen
   const aliases = columnAliases(targetName, baseName);
@@ -132,7 +133,7 @@ export function cardsFromCsv(
     const term = cell('term');
     const translations = splitMulti(cell('translations'));
     if (!term || translations.length === 0) {
-      errors.push(`Zeile ${firstLine + i}: Wort oder Übersetzung fehlt.`);
+      errors.push(t('Zeile {line}: Wort oder Übersetzung fehlt.', { line: firstLine + i }));
       return;
     }
     if (seen.has(key(term))) {

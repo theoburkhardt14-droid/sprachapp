@@ -22,6 +22,7 @@ import { requeue } from '../session.js';
 import { toDateKey, isDue } from '../srs.js';
 import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable } from '../speech.js';
+import { t } from '../i18n.js';
 
 export function render(main, ctx, [lessonId, mode] = []) {
   const lesson = GRAMMAR_LESSONS.find((l) => l.id === lessonId);
@@ -36,9 +37,9 @@ function progressOf(ctx, lessonId) {
 }
 
 function statusText(p, today) {
-  if (!p || p.phase < 1) return 'neu';
-  if (p.learned) return 'sicher gelernt';
-  return `Phase ${p.phase} · wieder dran ${formatDue(p.due, today)}`;
+  if (!p || p.phase < 1) return t('neu');
+  if (p.learned) return t('sicher gelernt');
+  return t('Phase {n} · wieder dran {when}', { n: p.phase, when: formatDue(p.due, today) });
 }
 
 // ---------- Übersicht ----------
@@ -50,10 +51,10 @@ function showList(main, ctx) {
   const levels = [...new Set(GRAMMAR_LESSONS.map((l) => l.level))];
   mount(
     main,
-    h('h1', {}, 'Grammatik'),
-    h('p', { class: 'muted' }, 'Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen. Du kannst jede Lektion jederzeit öffnen.'),
+    h('h1', {}, t('Grammatik')),
+    h('p', { class: 'muted' }, t('Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen. Du kannst jede Lektion jederzeit öffnen.')),
     levels.map((level) => [
-      h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ?? level),
+      h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ? t(LEVEL_NAMES[level]) : level),
       lessonList(ctx, GRAMMAR_LESSONS.filter((l) => l.level === level), today),
     ])
   );
@@ -70,8 +71,8 @@ function lessonList(ctx, lessons, today) {
             h('span', { class: 'muted small' }, lesson.summary)
           ),
           h('span', { class: 'card-row-status small' },
-            h('span', { class: isDue(p, today) ? 'due-badge' : '' }, isDue(p, today) ? 'heute wiederholen' : statusText(p, today)),
-            p?.bestScore ? h('span', {}, `bestes Ergebnis ${p.bestScore} %`) : null
+            h('span', { class: isDue(p, today) ? 'due-badge' : '' }, isDue(p, today) ? t('heute wiederholen') : statusText(p, today)),
+            p?.bestScore ? h('span', {}, t('bestes Ergebnis {n} %', { n: p.bestScore })) : null
           )
         )
       );
@@ -86,14 +87,14 @@ function speakBtn(text, settings) {
   return h('button', {
     type: 'button',
     class: 'speak',
-    'aria-label': `Anhören: ${text}`,
+    'aria-label': `${t('Anhören')}: ${text}`,
     onclick: () => speak(text, { variant: settings.pronunciation, slow: settings.slowSpeech }),
-  }, h('span', { class: 'speak-icon', 'aria-hidden': 'true' }), 'Anhören');
+  }, h('span', { class: 'speak-icon', 'aria-hidden': 'true' }), t('Anhören'));
 }
 
 function renderBlock(block, settings) {
   if (block.type === 'text') return h('p', {}, block.text);
-  if (block.type === 'tip') return h('p', { class: 'note' }, h('strong', {}, 'Tipp: '), block.text);
+  if (block.type === 'tip') return h('p', { class: 'note' }, h('strong', {}, t('Tipp:')), ' ', block.text);
   if (block.type === 'table') {
     return h('div', { class: 'table-wrap' },
       h('table', { class: 'grammar-table' },
@@ -123,17 +124,17 @@ function showLesson(main, ctx, lesson) {
   const due = isDue(p, today);
   mount(
     main,
-    h('a', { href: '#grammatik', class: 'link' }, '← Alle Lektionen'),
+    h('a', { href: '#grammatik', class: 'link' }, t('← Alle Lektionen')),
     h('h1', {}, lesson.title),
-    h('p', { class: 'muted small' }, `${lesson.level} · ${statusText(p, today)}${p?.bestScore ? ` · bestes Ergebnis ${p.bestScore} %` : ''}`),
+    h('p', { class: 'muted small' }, `${lesson.level} · ${statusText(p, today)}${p?.bestScore ? ` · ${t('bestes Ergebnis {n} %', { n: p.bestScore })}` : ''}`),
     h('section', { class: 'panel lesson' }, lesson.blocks.map((b) => renderBlock(b, ctx.data.settings))),
     h('section', { class: 'panel' },
-      due ? h('p', { class: 'lead' }, 'Diese Lektion ist heute zum Wiederholen dran.') : null,
+      due ? h('p', { class: 'lead' }, t('Diese Lektion ist heute zum Wiederholen dran.')) : null,
       h('div', { class: 'row' },
-        due ? h('a', { class: 'button primary', href: `#grammatik/${lesson.id}/wiederholen` }, `Wiederholen (5 Aufgaben)`) : null,
-        h('a', { class: due ? 'button secondary' : 'button primary', href: `#grammatik/${lesson.id}/ueben` }, `Üben (${lesson.exercises.length} Aufgaben)`)
+        due ? h('a', { class: 'button primary', href: `#grammatik/${lesson.id}/wiederholen` }, t('Wiederholen (5 Aufgaben)')) : null,
+        h('a', { class: due ? 'button secondary' : 'button primary', href: `#grammatik/${lesson.id}/ueben` }, t('Üben ({n} Aufgaben)', { n: lesson.exercises.length }))
       ),
-      !p ? h('p', { class: 'muted small' }, 'Nach der ersten Übungsrunde kommt die Lektion in den Karteikasten.') : null
+      !p ? h('p', { class: 'muted small' }, t('Nach der ersten Übungsrunde kommt die Lektion in den Karteikasten.')) : null
     )
   );
 }
@@ -150,9 +151,9 @@ function runRound(main, ctx, lesson, type) {
 
   function header() {
     return h('div', { class: 'session-head' },
-      h('span', { class: 'muted small' }, `${lesson.title} · ${Math.min(firstTry.size, total)} von ${total}`),
-      h('a', { class: 'link', href: `#grammatik/${lesson.id}` }, 'Runde beenden'),
-      h('progress', { max: total, value: firstTry.size, 'aria-label': 'Fortschritt der Runde' })
+      h('span', { class: 'muted small' }, t('{title} · {done} von {total}', { title: lesson.title, done: Math.min(firstTry.size, total), total })),
+      h('a', { class: 'link', href: `#grammatik/${lesson.id}` }, t('Runde beenden')),
+      h('progress', { max: total, value: firstTry.size, 'aria-label': t('Fortschritt der Runde') })
     );
   }
 
@@ -167,7 +168,7 @@ function runRound(main, ctx, lesson, type) {
     const parts = parseExercise(exercise);
     const input = h('input', {
       type: 'text', id: 'answer', lang: 'es', autocomplete: 'off', autocorrect: 'off',
-      autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'Antwort',
+      autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: t('Antwort'),
     });
     const form = h('form', {
       class: 'answer-form',
@@ -176,16 +177,16 @@ function runRound(main, ctx, lesson, type) {
         evaluate(item, input.value);
       },
     },
-      h('label', { for: 'answer', class: 'sr-only' }, 'Fehlendes Wort'),
+      h('label', { for: 'answer', class: 'sr-only' }, t('Fehlendes Wort')),
       input,
       h('div', { class: 'row' },
-        h('button', { type: 'submit', class: 'primary' }, 'Prüfen'),
-        h('button', { type: 'button', class: 'secondary', onclick: () => evaluate(item, '') }, 'Weiß ich nicht')
+        h('button', { type: 'submit', class: 'primary' }, t('Prüfen')),
+        h('button', { type: 'button', class: 'secondary', onclick: () => evaluate(item, '') }, t('Weiß ich nicht'))
       )
     );
     mount(main, header(), h('section', { class: 'panel card-view' },
-      h('p', { class: 'eyebrow' }, item.kind === 'retry' ? 'Noch einmal' : 'Lückentext'),
-      h('p', { class: 'cloze', lang: 'es' }, parts.before, h('span', { class: 'gap', 'aria-label': 'Lücke' }, '_____'), parts.after),
+      h('p', { class: 'eyebrow' }, item.kind === 'retry' ? t('Noch einmal') : t('Lückentext')),
+      h('p', { class: 'cloze', lang: 'es' }, parts.before, h('span', { class: 'gap', 'aria-label': t('Lücke') }, '_____'), parts.after),
       exercise.hint ? h('p', { class: 'muted' }, `(${exercise.hint})`) : null,
       h('p', { class: 'muted small' }, exercise.translation),
       form
@@ -211,12 +212,12 @@ function runRound(main, ctx, lesson, type) {
     const correct = check.correct || overridden;
     const sentence = fullSentence(exercise);
     let title;
-    if (overridden) title = 'Als richtig gewertet';
-    else if (check.result === 'correct') title = 'Richtig';
-    else if (check.result === 'accent') title = `Richtig – achte auf den Akzent: ${check.expected}`;
-    else title = answer.trim() ? 'Nicht ganz' : 'Das ist die Lösung';
+    if (overridden) title = t('Als richtig gewertet');
+    else if (check.result === 'correct') title = t('Richtig');
+    else if (check.result === 'accent') title = t('Richtig – achte auf den Akzent: {word}', { word: check.expected });
+    else title = answer.trim() ? t('Nicht ganz') : t('Das ist die Lösung');
 
-    const nextBtn = h('button', { class: 'primary big', onclick: next }, 'Weiter');
+    const nextBtn = h('button', { class: 'primary big', onclick: next }, t('Weiter'));
     const overrideBtn = !correct && answer.trim()
       ? h('button', {
           class: 'secondary',
@@ -226,17 +227,17 @@ function runRound(main, ctx, lesson, type) {
             if (retry) queue = queue.filter((it) => it !== retry);
             showFeedback(item, answer, check, null, true);
           },
-        }, 'Ich hatte recht')
+        }, t('Ich hatte recht'))
       : null;
 
     mount(main, header(), h('section', { class: `panel card-view feedback ${correct ? 'is-correct' : 'is-wrong'}`, 'aria-live': 'polite' },
       h('p', { class: 'feedback-title', role: 'status' }, title),
-      !correct && answer.trim() ? h('p', {}, 'Deine Antwort: ', h('span', { class: 'your-answer' }, answer.trim())) : null,
+      !correct && answer.trim() ? h('p', {}, t('Deine Antwort:'), ' ', h('span', { class: 'your-answer' }, answer.trim())) : null,
       h('p', { class: 'solution', lang: 'es' }, sentence),
       h('p', { class: 'muted' }, exercise.translation),
       exercise.explain ? h('p', { class: 'note' }, exercise.explain) : null,
       h('div', { class: 'term-tools' }, speakBtn(sentence, settings)),
-      retry ? h('p', { class: 'phase-msg' }, 'Kommt am Ende der Runde noch einmal.') : null,
+      retry ? h('p', { class: 'phase-msg' }, t('Kommt am Ende der Runde noch einmal.')) : null,
       h('div', { class: 'row' }, nextBtn, overrideBtn)
     ));
     nextBtn.focus();
@@ -251,19 +252,19 @@ function runRound(main, ctx, lesson, type) {
     await ctx.reload();
 
     let message;
-    if (!counted) message = 'Freiwillig geübt. Der Wiederholungsplan bleibt, wie er ist.';
-    else if (after.learned && !before.learned) message = 'Sicher gelernt! Diese Lektion meldet sich nicht mehr von selbst.';
-    else if (before.phase < 1) message = `Die Lektion ist jetzt im Karteikasten (Phase 1) und ${formatDue(after.due, today)} wieder dran.`;
-    else if (score.passed) message = `Phase ${before.phase} → ${after.phase}, wieder dran ${formatDue(after.due, today)}.`;
-    else message = `Unter 80 %: zurück in Phase 1, wieder dran ${formatDue(after.due, today)}. Lies die Erklärung ruhig noch einmal.`;
+    if (!counted) message = t('Freiwillig geübt. Der Wiederholungsplan bleibt, wie er ist.');
+    else if (after.learned && !before.learned) message = t('Sicher gelernt! Diese Lektion meldet sich nicht mehr von selbst.');
+    else if (before.phase < 1) message = t('Die Lektion ist jetzt im Karteikasten (Phase 1) und {when} wieder dran.', { when: formatDue(after.due, today) });
+    else if (score.passed) message = t('Phase {from} → {to}, wieder dran {when}.', { from: before.phase, to: after.phase, when: formatDue(after.due, today) });
+    else message = t('Unter 80 %: zurück in Phase 1, wieder dran {when}. Lies die Erklärung ruhig noch einmal.', { when: formatDue(after.due, today) });
 
-    const back = h('a', { class: 'button primary', href: `#grammatik/${lesson.id}` }, 'Zur Lektion');
+    const back = h('a', { class: 'button primary', href: `#grammatik/${lesson.id}` }, t('Zur Lektion'));
     mount(main,
-      h('h1', {}, 'Runde beendet'),
+      h('h1', {}, t('Runde beendet')),
       h('section', { class: 'panel' },
-        h('p', { class: 'lead' }, `${score.correct} von ${score.total} beim ersten Versuch richtig (${Math.round(score.ratio * 100)} %).`),
+        h('p', { class: 'lead' }, t('{correct} von {total} beim ersten Versuch richtig ({percent} %).', { correct: score.correct, total: score.total, percent: Math.round(score.ratio * 100) })),
         h('p', {}, message),
-        h('div', { class: 'row' }, back, h('a', { class: 'button secondary', href: '#grammatik' }, 'Alle Lektionen'))
+        h('div', { class: 'row' }, back, h('a', { class: 'button secondary', href: '#grammatik' }, t('Alle Lektionen')))
       )
     );
     back.focus();

@@ -40,6 +40,12 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - **Lautschrift (IPA)** berechnet die App selbst aus der Schreibweise, für Spanien oder Lateinamerika. Bei Fremdwörtern kannst du sie im Kartenformular von Hand eintragen.
 - Keine spanische Stimme gefunden? Unter Windows: *Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen*. Auf dem iPhone: *Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen*.
 
+## Sprache der App (Deutsch oder Englisch)
+
+- Oben rechts zeigt ein Knopf die Flagge und den Namen der aktuellen Sprache. Ein Tipp darauf öffnet die Auswahl: **Deutsch** oder **English**.
+- Beim ersten Start nimmt die App die Sprache des Geräts (Englisch, wenn das Gerät auf Englisch steht, sonst Deutsch). Danach gilt die Sprache, die du gewählt hast.
+- Der Lernstand bleibt beim Wechsel erhalten. Bisher ist nur die Oberfläche übersetzt. Die englischen Übersetzungen der Wörter und Grammatik-Lektionen folgen in den nächsten Etappen.
+
 ## Grammatik
 
 - Unter **Grammatik** gibt es je 8 Lektionen für A1, A2, B1 und B2. Alle sind jederzeit offen.

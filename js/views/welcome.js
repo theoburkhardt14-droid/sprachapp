@@ -4,12 +4,13 @@
 import { h, mount } from '../ui.js';
 import { TOPICS } from '../../data/starter-es.js';
 import { saveProfile, saveSettings } from '../db.js';
+import { t } from '../i18n.js';
 
 export const GOALS = [
   { id: 'urlaub', label: 'Urlaub und Reisen', topics: ['urlaub', 'essen', 'alltag'] },
   { id: 'auslandssemester', label: 'Auslandssemester', topics: ['studium', 'alltag', 'essen'] },
   { id: 'freizeit', label: 'Freizeit und neue Kontakte', topics: ['sport', 'alltag', 'essen'] },
-  { id: 'allgemein', label: 'Einfach Spanisch lernen', topics: TOPICS.map((t) => t.id) },
+  { id: 'allgemein', label: 'Einfach Spanisch lernen', topics: TOPICS.map((topic) => topic.id) },
 ];
 
 export const PACES = [
@@ -24,8 +25,8 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
   const chosen = new Set(profile?.topics ?? []);
   const message = h('p', { class: 'form-message', role: 'status' });
 
-  const topicBoxes = TOPICS.map((t) =>
-    h('input', { type: 'checkbox', name: 'topic', value: t.id, checked: chosen.has(t.id) })
+  const topicBoxes = TOPICS.map((topic) =>
+    h('input', { type: 'checkbox', name: 'topic', value: topic.id, checked: chosen.has(topic.id) })
   );
 
   const goalRadios = GOALS.map((g) =>
@@ -49,7 +50,7 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
     const goal = goalRadios.find((r) => r.checked)?.value ?? '';
     const topics = topicBoxes.filter((b) => b.checked).map((b) => b.value);
     if (topics.length === 0) {
-      message.textContent = 'Bitte mindestens ein Thema auswählen.';
+      message.textContent = t('Bitte mindestens ein Thema auswählen.');
       return;
     }
     await saveProfile({ goal, topics });
@@ -57,7 +58,7 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
       const pace = Number(paceRadios.find((r) => r.checked)?.value ?? 8);
       await saveSettings({ ...settings, newPerSession: pace });
     }
-    message.textContent = 'Gespeichert.';
+    message.textContent = t('Gespeichert.');
     await onSaved?.();
   }
 
@@ -65,18 +66,18 @@ export function profileForm({ profile, settings, showPace = true, submitLabel, o
     'form',
     { class: 'profile-form', onsubmit: onSubmit },
     h('fieldset', {},
-      h('legend', {}, 'Wofür lernst du Spanisch?'),
-      GOALS.map((g, i) => h('label', { class: 'choice' }, goalRadios[i], g.label))
+      h('legend', {}, t('Wofür lernst du Spanisch?')),
+      GOALS.map((g, i) => h('label', { class: 'choice' }, goalRadios[i], t(g.label)))
     ),
     h('fieldset', {},
-      h('legend', {}, 'Welche Themen interessieren dich?'),
-      h('p', { class: 'hint' }, 'Wörter aus diesen Themen kommen zuerst. Die anderen folgen später.'),
-      TOPICS.map((t, i) => h('label', { class: 'choice' }, topicBoxes[i], t.label))
+      h('legend', {}, t('Welche Themen interessieren dich?')),
+      h('p', { class: 'hint' }, t('Wörter aus diesen Themen kommen zuerst. Die anderen folgen später.')),
+      TOPICS.map((topic, i) => h('label', { class: 'choice' }, topicBoxes[i], t(topic.label)))
     ),
     showPace
       ? h('fieldset', {},
-          h('legend', {}, 'Wie viel Neues pro Runde?'),
-          PACES.map((p, i) => h('label', { class: 'choice' }, paceRadios[i], h('span', {}, p.label, h('span', { class: 'muted small' }, ` – ${p.hint}`))))
+          h('legend', {}, t('Wie viel Neues pro Runde?')),
+          PACES.map((p, i) => h('label', { class: 'choice' }, paceRadios[i], h('span', {}, t(p.label), h('span', { class: 'muted small' }, ` – ${t(p.hint)}`))))
         )
       : null,
     message,
@@ -89,14 +90,14 @@ export function render(main, ctx) {
     main,
     h('h1', {}, '¡Bienvenido!'),
     h('section', { class: 'panel' },
-      h('p', { class: 'lead' }, 'Schön, dass du da bist. Drei kurze Fragen, dann geht es los.'),
-      h('p', { class: 'muted small' }, 'Alles lässt sich später unter Einstellungen ändern. Deine Antworten bleiben auf diesem Gerät.')
+      h('p', { class: 'lead' }, t('Schön, dass du da bist. Drei kurze Fragen, dann geht es los.')),
+      h('p', { class: 'muted small' }, t('Alles lässt sich später unter Einstellungen ändern. Deine Antworten bleiben auf diesem Gerät.'))
     ),
     h('section', { class: 'panel' },
       profileForm({
         profile: { goal: 'allgemein', topics: GOALS.find((g) => g.id === 'allgemein').topics },
         settings: ctx.data.settings,
-        submitLabel: 'Los geht’s',
+        submitLabel: t('Los geht’s'),
         onSaved: async () => {
           location.hash = '#lernen';
           await ctx.refresh();

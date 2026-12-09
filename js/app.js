@@ -1,6 +1,8 @@
 // Einstiegspunkt der App: Daten laden, Bildschirm anzeigen, Navigation.
 
-import { getAll, syncStarter, loadSettings, loadProfile, requestPersistence } from './db.js';
+import { getAll, syncStarter, loadSettings, saveSettings, loadProfile, requestPersistence } from './db.js';
+import { setLang, getLang, detectLang, t } from './i18n.js';
+import { renderLangSwitch } from './lang-switch.js';
 import { STARTER_DECK, STARTER_VERSION, starterCardsSince } from '../data/starter-es.js';
 import * as learnView from './views/learn.js';
 import * as cardsView from './views/cards.js';
@@ -53,7 +55,25 @@ function currentRoute() {
   return routes[name] ? { name, params } : { name: 'lernen', params: [] };
 }
 
+// Sprache der Oberfläche: gewählte Sprache, sonst wie das Gerät
+function applyLang() {
+  const device = navigator.languages?.length ? navigator.languages : [navigator.language];
+  setLang(ctx.data.settings.uiLang ?? detectLang(device));
+  document.documentElement.lang = getLang();
+  // Feste Texte in index.html tragen ihren deutschen Text in data-i18n
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
+  renderLangSwitch(document.getElementById('lang-switch'), chooseLang);
+}
+
+async function chooseLang(code) {
+  await saveSettings({ ...ctx.data.settings, uiLang: code });
+  await ctx.refresh();
+  document.querySelector('.lang-button')?.focus();
+}
+
 function showRoute() {
+  applyLang();
   // Beim allerersten Start zuerst der Einstieg (ohne Menü)
   const onboarding = !ctx.data.profile;
   document.body.classList.toggle('onboarding', onboarding);
@@ -77,7 +97,7 @@ async function start() {
     window.addEventListener('hashchange', () => ctx.refresh());
     requestPersistence();
   } catch (err) {
-    main.textContent = `Die App konnte nicht starten: ${err.message}`;
+    main.textContent = t('Die App konnte nicht starten: {error}', { error: err.message });
     console.error(err);
   }
 

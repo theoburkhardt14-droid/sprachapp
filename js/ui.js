@@ -4,6 +4,8 @@
 // Texte werden immer als Text eingefügt, nie als HTML. Das schützt vor kaputten
 // oder gefährlichen Eingaben.
 
+import { t, locale } from './i18n.js';
+
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs ?? {})) {
@@ -60,18 +62,24 @@ export function mount(container, ...children) {
 // Datum "2026-12-05" freundlich anzeigen: "morgen", "Sa., 5. Dezember"
 export function formatDue(dateKey, today) {
   if (!dateKey) return '–';
-  if (dateKey <= today) return 'heute';
+  if (dateKey <= today) return t('heute');
   const diff = Math.round((Date.parse(dateKey) - Date.parse(today)) / 86400000);
-  if (diff === 1) return 'morgen';
+  if (diff === 1) return t('morgen');
   const date = new Date(`${dateKey}T12:00:00`);
   // Monat ausgeschrieben, damit kein Punkt am Ende steht ("7. Dez." + "." wäre doppelt)
-  return date.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
+  return date.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long' });
 }
 
+// Deutsche Namen. So stehen sie auch als Spaltennamen in CSV-Dateien.
 export const LANG_NAMES = { es: 'Spanisch', de: 'Deutsch', en: 'Englisch', fr: 'Französisch', it: 'Italienisch' };
 
-export function langName(code) {
+export function csvLangName(code) {
   return LANG_NAMES[code] ?? code;
+}
+
+// Name einer Sprache in der Sprache der Oberfläche
+export function langName(code) {
+  return LANG_NAMES[code] ? t(LANG_NAMES[code]) : code;
 }
 
 export function directionLabel(direction, targetLang = 'es', baseLang = 'de') {

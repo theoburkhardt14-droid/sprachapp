@@ -6,6 +6,7 @@ import { saveSettings } from '../db.js';
 import { downloadBackup, importBackupText } from '../backup.js';
 import { profileForm } from './welcome.js';
 import { speak, speechAvailable, currentVoice } from '../speech.js';
+import { t } from '../i18n.js';
 
 export function render(main, ctx) {
   const s = ctx.data.settings;
@@ -17,9 +18,9 @@ export function render(main, ctx) {
   const newPerSession = h('input', { type: 'number', id: 'new-per', min: 0, max: 50, step: 1, inputmode: 'numeric', value: s.newPerSession });
   const dailyGoal = h('input', { type: 'number', id: 'daily-goal', min: 0, max: 500, step: 1, inputmode: 'numeric', value: s.dailyGoal });
   const directions = [
-    ['toBase', 'Spanisch → Deutsch'],
-    ['toTarget', 'Deutsch → Spanisch'],
-    ['both', 'Beide Richtungen'],
+    ['toBase', t('Spanisch → Deutsch')],
+    ['toTarget', t('Deutsch → Spanisch')],
+    ['both', t('Beide Richtungen')],
   ].map(([value, label]) =>
     h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'direction', value, checked: s.direction === value }), label)
   );
@@ -30,7 +31,7 @@ export function render(main, ctx) {
     e.preventDefault();
     const values = intervalInputs.map((input) => Number(input.value));
     if (!values.every((n) => Number.isInteger(n) && n >= 1 && n <= 3650)) {
-      message.textContent = 'Abstände bitte als ganze Tage zwischen 1 und 3650 eintragen.';
+      message.textContent = t('Abstände bitte als ganze Tage zwischen 1 und 3650 eintragen.');
       return;
     }
     await saveSettings({
@@ -43,13 +44,13 @@ export function render(main, ctx) {
       clozeEnabled: cloze.checked,
     });
     await ctx.reload();
-    message.textContent = 'Gespeichert.';
+    message.textContent = t('Gespeichert.');
   }
 
   // ----- Aussprache -----
   const pronunciation = [
-    ['es-ES', 'Spanien'],
-    ['latam', 'Lateinamerika'],
+    ['es-ES', t('Spanien')],
+    ['latam', t('Lateinamerika')],
   ].map(([value, label]) =>
     h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'pronunciation', value, checked: s.pronunciation === value }), label)
   );
@@ -70,13 +71,13 @@ export function render(main, ctx) {
 
   function describeVoice() {
     if (!speechAvailable()) {
-      voiceInfo.textContent = 'Dieser Browser kann nicht vorlesen.';
+      voiceInfo.textContent = t('Dieser Browser kann nicht vorlesen.');
       return;
     }
     const voice = currentVoice(readSpeechForm().pronunciation);
     voiceInfo.textContent = voice
-      ? `Stimme: ${voice.name} (${voice.lang})`
-      : 'Keine spanische Stimme gefunden. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen (mit Sprachausgabe). Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.';
+      ? t('Stimme: {name} ({lang})', { name: voice.name, lang: voice.lang })
+      : t('Keine spanische Stimme gefunden. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → Spanisch hinzufügen (mit Sprachausgabe). Auf dem iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen.');
   }
 
   function testVoice() {
@@ -89,7 +90,7 @@ export function render(main, ctx) {
     e.preventDefault();
     await saveSettings({ ...ctx.data.settings, ...readSpeechForm() });
     await ctx.reload();
-    speechMessage.textContent = 'Gespeichert.';
+    speechMessage.textContent = t('Gespeichert.');
   }
 
   if (speechAvailable()) window.speechSynthesis.addEventListener?.('voiceschanged', describeVoice, { once: true });
@@ -107,13 +108,13 @@ export function render(main, ctx) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!confirm('Beim Import werden alle aktuellen Karten und dein Lernstand durch die Sicherung ersetzt. Fortfahren?')) return;
+      if (!confirm(t('Beim Import werden alle aktuellen Karten und dein Lernstand durch die Sicherung ersetzt. Fortfahren?'))) return;
       try {
         const result = await importBackupText(await file.text());
         await ctx.reload();
-        backupMessage.textContent = `Import fertig: ${result.cards} Karten, ${result.progress} Lernstände.`;
+        backupMessage.textContent = t('Import fertig: {cards} Karten, {progress} Lernstände.', { cards: result.cards, progress: result.progress });
       } catch (err) {
-        backupMessage.textContent = `Import nicht möglich: ${err.message}`;
+        backupMessage.textContent = t('Import nicht möglich: {error}', { error: err.message });
       }
     },
   });
@@ -121,73 +122,73 @@ export function render(main, ctx) {
 
   mount(
     main,
-    h('h1', {}, 'Einstellungen'),
+    h('h1', {}, t('Einstellungen')),
     h('form', { class: 'panel', onsubmit: onSave },
-      h('h2', {}, 'Abstände der Phasen'),
-      h('p', { class: 'muted small' }, 'Nach so vielen Tagen kommt eine Karte in der jeweiligen Phase wieder dran. Wer Phase 6 besteht, hat das Wort gelernt.'),
+      h('h2', {}, t('Abstände der Phasen')),
+      h('p', { class: 'muted small' }, t('Nach so vielen Tagen kommt eine Karte in der jeweiligen Phase wieder dran. Wer Phase 6 besteht, hat das Wort gelernt.')),
       h('div', { class: 'interval-grid' },
         intervalInputs.map((input, i) =>
-          h('div', { class: 'field' }, h('label', { for: input.id }, `Phase ${i + 1}`), h('div', { class: 'with-unit' }, input, h('span', { class: 'muted small' }, 'Tage')))
+          h('div', { class: 'field' }, h('label', { for: input.id }, t('Phase {n}', { n: i + 1 })), h('div', { class: 'with-unit' }, input, h('span', { class: 'muted small' }, t('Tage'))))
         )
       ),
-      h('button', { type: 'button', class: 'link', onclick: resetIntervals }, 'Standard: 1, 3, 7, 21, 60, 180 Tage'),
+      h('button', { type: 'button', class: 'link', onclick: resetIntervals }, t('Standard: 1, 3, 7, 21, 60, 180 Tage')),
 
-      h('h2', {}, 'Lernrunde'),
+      h('h2', {}, t('Lernrunde')),
       h('div', { class: 'field' },
-        h('label', { for: 'new-per' }, 'Neue Wörter pro Runde'),
+        h('label', { for: 'new-per' }, t('Neue Wörter pro Runde')),
         newPerSession
       ),
       h('div', { class: 'field' },
-        h('label', { for: 'daily-goal' }, 'Tagesziel (Antworten pro Tag)'),
+        h('label', { for: 'daily-goal' }, t('Tagesziel (Antworten pro Tag)')),
         dailyGoal,
-        h('p', { class: 'hint' }, '0 = kein Tagesziel. Ein verpasster Tag hat keine Folgen.')
+        h('p', { class: 'hint' }, t('0 = kein Tagesziel. Ein verpasster Tag hat keine Folgen.'))
       ),
-      h('fieldset', {}, h('legend', {}, 'Abfragerichtung'), directions),
-      h('label', { class: 'choice' }, typo, 'Kleine Tippfehler verzeihen'),
-      h('label', { class: 'choice' }, cloze, 'Manchmal als Lückentext abfragen (Richtung Spanisch)'),
+      h('fieldset', {}, h('legend', {}, t('Abfragerichtung')), directions),
+      h('label', { class: 'choice' }, typo, t('Kleine Tippfehler verzeihen')),
+      h('label', { class: 'choice' }, cloze, t('Manchmal als Lückentext abfragen (Richtung Spanisch)')),
       message,
-      h('button', { type: 'submit', class: 'primary' }, 'Speichern')
+      h('button', { type: 'submit', class: 'primary' }, t('Speichern'))
     ),
 
     h('form', { class: 'panel', onsubmit: onSaveSpeech },
-      h('h2', {}, 'Aussprache'),
-      h('fieldset', {}, h('legend', {}, 'Stimme und Lautschrift'), pronunciation),
-      h('label', { class: 'choice' }, autoSpeak, 'Wörter automatisch vorlesen'),
-      h('label', { class: 'choice' }, slowSpeech, 'Langsamer sprechen'),
-      h('label', { class: 'choice' }, showIpa, 'Lautschrift anzeigen'),
+      h('h2', {}, t('Aussprache')),
+      h('fieldset', {}, h('legend', {}, t('Stimme und Lautschrift')), pronunciation),
+      h('label', { class: 'choice' }, autoSpeak, t('Wörter automatisch vorlesen')),
+      h('label', { class: 'choice' }, slowSpeech, t('Langsamer sprechen')),
+      h('label', { class: 'choice' }, showIpa, t('Lautschrift anzeigen')),
       voiceInfo,
       speechMessage,
       h('div', { class: 'row' },
-        h('button', { type: 'submit', class: 'primary' }, 'Speichern'),
-        speechAvailable() ? h('button', { type: 'button', class: 'secondary', onclick: testVoice }, 'Stimme testen') : null
+        h('button', { type: 'submit', class: 'primary' }, t('Speichern')),
+        speechAvailable() ? h('button', { type: 'button', class: 'secondary', onclick: testVoice }, t('Stimme testen')) : null
       )
     ),
 
     h('section', { class: 'panel' },
-      h('h2', {}, 'Ziel und Themen'),
+      h('h2', {}, t('Ziel und Themen')),
       profileForm({
         profile: ctx.data.profile,
         settings: ctx.data.settings,
         showPace: false,
-        submitLabel: 'Themen speichern',
+        submitLabel: t('Themen speichern'),
         onSaved: () => ctx.reload(),
       })
     ),
 
     h('section', { class: 'panel' },
-      h('h2', {}, 'Sicherung'),
-      h('p', { class: 'muted small' }, 'Deine Daten liegen nur in diesem Browser auf diesem Gerät. Exportiere ab und zu eine Sicherung, z. B. bevor du den Browserverlauf löschst.'),
+      h('h2', {}, t('Sicherung')),
+      h('p', { class: 'muted small' }, t('Deine Daten liegen nur in diesem Browser auf diesem Gerät. Exportiere ab und zu eine Sicherung, z. B. bevor du den Browserverlauf löschst.')),
       h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'secondary', onclick: downloadBackup }, 'Sicherung exportieren'),
-        h('label', { for: 'import-file', class: 'button secondary', tabindex: 0, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } } }, 'Sicherung importieren'),
+        h('button', { type: 'button', class: 'secondary', onclick: downloadBackup }, t('Sicherung exportieren')),
+        h('label', { for: 'import-file', class: 'button secondary', tabindex: 0, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } } }, t('Sicherung importieren')),
         fileInput
       ),
       backupMessage
     ),
 
     h('section', { class: 'panel' },
-      h('h2', {}, 'Über Sprachapp'),
-      h('p', { class: 'muted small' }, 'Keine Werbung, kein Abo, keine Tracker. Alles bleibt auf deinem Gerät. Die App funktioniert auch offline.')
+      h('h2', {}, t('Über Sprachapp')),
+      h('p', { class: 'muted small' }, t('Keine Werbung, kein Abo, keine Tracker. Alles bleibt auf deinem Gerät. Die App funktioniert auch offline.'))
     )
   );
   describeVoice();

@@ -22,6 +22,7 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 - Fortschritt und Tagesziel (`js/progress.js`): Store `activity` (keyPath `date`, ab DB-Version 3) zählt Antworten je Tag über `logAnswer`. Niveau-Fortschritt zählt Phasen anteilig. Keine Serien, keine Hinweise auf verpasste Tage.
 - CSV: Semikolon als Trenner, mehrere Werte in einem Feld mit `|` (siehe `js/csv.js`).
 - Einstellungen immer mit `{ ...ctx.data.settings, ...neu }` speichern, sonst gehen andere Werte verloren.
+- Oberflächensprache (Deutsch/Englisch): Texte immer als `t('deutscher Text')` aus `js/i18n.js` schreiben, Platzhalter mit `{name}`, Einzahl/Mehrzahl mit `tn()`. Jeder neue Text braucht einen Eintrag in `js/i18n-en.js` (`tests/i18n.test.js` prüft das). Einstellung `uiLang` ('de' | 'en' | null = wie das Gerät). CSV-Spaltennamen bleiben deutsch.
 - Aussprache: `js/speech.js` (Browser-Sprachausgabe), Lautschrift `js/ipa.js` (Regeln, getestet in `tests/ipa.test.js`). Nie vorlesen, wenn es die Antwort verrät.
 
 ## Wiederholungslogik (Karteikasten mit 6 Phasen)

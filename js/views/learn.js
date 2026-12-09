@@ -20,6 +20,7 @@ import { ipaFor } from '../ipa.js';
 import { dueLessons } from '../grammar.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { goalPanel } from './progress.js';
+import { t, tn } from '../i18n.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
 
@@ -61,61 +62,74 @@ function showOverview(main, ctx) {
 
   const phaseList = h(
     'ol',
-    { class: 'phases', 'aria-label': 'Karten je Phase' },
+    { class: 'phases', 'aria-label': t('Karten je Phase') },
     s.phases.slice(1).map((count, i) =>
-      h('li', {}, h('span', { class: 'phase-count' }, count), h('span', { class: 'phase-label' }, `Phase ${i + 1}`))
+      h('li', {}, h('span', { class: 'phase-count' }, count), h('span', { class: 'phase-label' }, t('Phase {n}', { n: i + 1 })))
     ),
-    h('li', { class: 'phase-learned' }, h('span', { class: 'phase-count' }, s.learned), h('span', { class: 'phase-label' }, 'gelernt'))
+    h('li', { class: 'phase-learned' }, h('span', { class: 'phase-count' }, s.learned), h('span', { class: 'phase-label' }, t('gelernt')))
   );
 
   let startArea;
   if (s.total > 0) {
     const parts = [];
-    if (s.due) parts.push(`${s.due} fällig`);
-    if (s.newCards) parts.push(`${s.newCards} ${s.newCards === 1 ? 'neues Wort' : 'neue Wörter'}`);
+    if (s.due) parts.push(t('{n} fällig', { n: s.due }));
+    if (s.newCards) parts.push(tn(s.newCards, '{n} neues Wort', '{n} neue Wörter'));
     startArea = [
-      h('p', { class: 'lead' }, `Heute: ${parts.join(', ')}.`),
-      h('button', { class: 'primary big', onclick: () => runSession(main, ctx, 'normal') }, 'Lernrunde starten'),
+      h('p', { class: 'lead' }, t('Heute: {list}.', { list: parts.join(', ') })),
+      h('button', { class: 'primary big', onclick: () => runSession(main, ctx, 'normal') }, t('Lernrunde starten')),
     ];
   } else {
     startArea = [
-      h('p', { class: 'lead' }, 'Für heute ist alles erledigt.'),
-      s.nextDue ? h('p', { class: 'muted' }, `Die nächste Karte ist ${formatDue(s.nextDue, today)} wieder dran.`) : null,
+      h('p', { class: 'lead' }, t('Für heute ist alles erledigt.')),
+      s.nextDue ? h('p', { class: 'muted' }, t('Die nächste Karte ist {when} wieder dran.', { when: formatDue(s.nextDue, today) })) : null,
     ];
   }
 
   // Wann das nächste Niveau startet
   const gate = levelGate(data);
   const gateNote = gate.next
-    ? h('p', { class: 'muted small' }, `Neue ${gate.next}-Wörter kommen, sobald ${gate.needed} von ${gate.total} ${gate.level}-Wörtern (80 %) Phase ${LEVEL_GATE_PHASE} erreicht haben. Geschafft: ${gate.ready}.`)
+    ? h('p', { class: 'muted small' },
+        t('Neue {next}-Wörter kommen, sobald {needed} von {total} {level}-Wörtern (80 %) Phase {phase} erreicht haben. Geschafft: {ready}.', {
+          next: gate.next,
+          needed: gate.needed,
+          total: gate.total,
+          level: gate.level,
+          phase: LEVEL_GATE_PHASE,
+          ready: gate.ready,
+        }))
     : null;
 
   // Fällige Grammatik-Lektionen
   const lessonsDue = dueLessons(GRAMMAR_LESSONS, data.lessonProgress ?? [], today);
   const grammarPanel = lessonsDue.length
     ? h('section', { class: 'panel' },
-        h('h2', {}, 'Grammatik wiederholen'),
+        h('h2', {}, t('Grammatik wiederholen')),
         h('ul', { class: 'due-lessons' },
           lessonsDue.map((l) => h('li', {}, h('a', { class: 'button secondary', href: `#grammatik/${l.id}/wiederholen` }, l.title)))
         ),
-        h('p', { class: 'muted small' }, 'Je 5 kurze Aufgaben.')
+        h('p', { class: 'muted small' }, t('Je 5 kurze Aufgaben.'))
       )
     : null;
 
+  const both = data.settings.direction === 'both';
+  const directionNote = t(both ? 'Abfrage: {direction} und umgekehrt · ändern unter Einstellungen' : 'Abfrage: {direction} · ändern unter Einstellungen', {
+    direction: directionLabel(both ? 'toBase' : data.settings.direction),
+  });
+
   mount(
     main,
-    h('h1', {}, 'Lernen'),
+    h('h1', {}, t('Lernen')),
     h('section', { class: 'panel' }, startArea, gateNote),
     data.settings.dailyGoal ? goalPanel(data, today) : null,
     grammarPanel,
-    h('section', { class: 'panel' }, h('h2', {}, 'Dein Karteikasten'), phaseList, h('p', { class: 'muted small' }, `Abfrage: ${directionLabel(data.settings.direction === 'both' ? 'toBase' : data.settings.direction)}${data.settings.direction === 'both' ? ' und umgekehrt' : ''} · ändern unter Einstellungen`)),
+    h('section', { class: 'panel' }, h('h2', {}, t('Dein Karteikasten')), phaseList, h('p', { class: 'muted small' }, directionNote)),
     s.learned > 0
       ? h(
           'section',
           { class: 'panel' },
-          h('h2', {}, 'Auffrischen'),
-          h('p', { class: 'muted' }, 'Gelernte Wörter freiwillig wiederholen. Das ändert nichts an ihrem Stand.'),
-          h('button', { class: 'secondary', onclick: () => runSession(main, ctx, 'practice') }, 'Gelernte Wörter üben')
+          h('h2', {}, t('Auffrischen')),
+          h('p', { class: 'muted' }, t('Gelernte Wörter freiwillig wiederholen. Das ändert nichts an ihrem Stand.')),
+          h('button', { class: 'secondary', onclick: () => runSession(main, ctx, 'practice') }, t('Gelernte Wörter üben'))
         )
       : null
   );
@@ -144,14 +158,20 @@ function runSession(main, ctx, type) {
     ctx.refresh();
   }
 
+  function kindLabel(item) {
+    if (item.kind === 'retry') return t('Wiederholung');
+    if (item.kind === 'new') return t('Neu');
+    return type === 'practice' ? t('Auffrischen') : t('Fällig');
+  }
+
   function header(item) {
     const done = Math.min(answered, total);
     return h(
       'div',
       { class: 'session-head' },
-      h('span', { class: 'muted small' }, item ? `${done} von ${total} · ${item.kind === 'retry' ? 'Wiederholung' : item.kind === 'new' ? 'Neu' : type === 'practice' ? 'Auffrischen' : 'Fällig'}` : ''),
-      h('button', { class: 'link', onclick: showSummary }, 'Runde beenden'),
-      h('progress', { max: total || 1, value: done, 'aria-label': 'Fortschritt der Runde' })
+      h('span', { class: 'muted small' }, item ? t('{done} von {total} · {kind}', { done, total, kind: kindLabel(item) }) : ''),
+      h('button', { class: 'link', onclick: showSummary }, t('Runde beenden')),
+      h('progress', { max: total || 1, value: done, 'aria-label': t('Fortschritt der Runde') })
     );
   }
 
@@ -170,14 +190,14 @@ function runSession(main, ctx, type) {
   // Neue Karte zuerst zeigen, dann abfragen.
   function showIntro(item, card) {
     const deck = deckById.get(card.deckId);
-    const go = h('button', { class: 'primary big', onclick: () => showQuestion(item, card) }, 'Abfragen');
+    const go = h('button', { class: 'primary big', onclick: () => showQuestion(item, card) }, t('Abfragen'));
     mount(
       main,
       header(item),
       h(
         'section',
         { class: 'panel card-view' },
-        h('p', { class: 'eyebrow' }, 'Neues Wort'),
+        h('p', { class: 'eyebrow' }, t('Neues Wort')),
         termBlock(card, deck, settings),
         h('p', { class: 'translation' }, card.translations.map(displayText).join(' · ')),
         exampleBlock(card, deck, settings),
@@ -206,9 +226,9 @@ function runSession(main, ctx, type) {
     let prompt;
     if (cloze) {
       prompt = [
-        h('p', { class: 'eyebrow' }, 'Lückentext'),
-        h('p', { class: 'cloze', lang: targetLang }, cloze.before, h('span', { class: 'gap', 'aria-label': 'Lücke' }, '_____'), cloze.after),
-        h('p', { class: 'muted' }, `Gesucht: ${card.translations.map(displayText).join(' / ')}`),
+        h('p', { class: 'eyebrow' }, t('Lückentext')),
+        h('p', { class: 'cloze', lang: targetLang }, cloze.before, h('span', { class: 'gap', 'aria-label': t('Lücke') }, '_____'), cloze.after),
+        h('p', { class: 'muted' }, t('Gesucht: {words}', { words: card.translations.map(displayText).join(' / ') })),
         card.exampleTranslation ? h('p', { class: 'muted small' }, card.exampleTranslation) : null,
       ];
     } else if (item.direction === 'toBase') {
@@ -232,7 +252,7 @@ function runSession(main, ctx, type) {
       autocapitalize: 'off',
       spellcheck: 'false',
       enterkeyhint: 'done',
-      placeholder: `Antwort auf ${langName(answerLang)}`,
+      placeholder: t('Antwort auf {lang}', { lang: langName(answerLang) }),
     });
     const form = h(
       'form',
@@ -243,11 +263,11 @@ function runSession(main, ctx, type) {
           evaluate(item, card, solutions, input.value);
         },
       },
-      h('label', { for: 'answer', class: 'sr-only' }, 'Deine Antwort'),
+      h('label', { for: 'answer', class: 'sr-only' }, t('Deine Antwort')),
       input,
       h('div', { class: 'row' },
-        h('button', { type: 'submit', class: 'primary' }, 'Prüfen'),
-        h('button', { type: 'button', class: 'secondary', onclick: () => evaluate(item, card, solutions, '') }, 'Weiß ich nicht')
+        h('button', { type: 'submit', class: 'primary' }, t('Prüfen')),
+        h('button', { type: 'button', class: 'secondary', onclick: () => evaluate(item, card, solutions, '') }, t('Weiß ich nicht'))
       )
     );
 
@@ -301,14 +321,15 @@ function runSession(main, ctx, type) {
 
   function phaseMessage(before, after, correct, retryItem) {
     if (!after) {
-      return retryItem ? 'Kommt in dieser Runde noch einmal.' : null;
+      return retryItem ? t('Kommt in dieser Runde noch einmal.') : null;
     }
-    if (before.learned) return 'Diese Karte ist schon gelernt. Ihr Stand bleibt, wie er ist.';
-    if (after.learned) return 'Gelernt! Diese Karte kommt nicht mehr automatisch.';
-    const when = `wieder dran: ${formatDue(after.due, today)}`;
-    if (before.phase < 1) return `Jetzt in Phase 1, ${when}.${retryItem ? ' Gleich noch einmal zum Üben.' : ''}`;
-    if (correct) return `Phase ${before.phase} → ${after.phase}, ${when}.`;
-    return `Zurück in Phase 1, ${when}.${retryItem ? ' Gleich noch einmal zum Üben.' : ''}`;
+    if (before.learned) return t('Diese Karte ist schon gelernt. Ihr Stand bleibt, wie er ist.');
+    if (after.learned) return t('Gelernt! Diese Karte kommt nicht mehr automatisch.');
+    const when = formatDue(after.due, today);
+    const again = retryItem ? ` ${t('Gleich noch einmal zum Üben.')}` : '';
+    if (before.phase < 1) return t('Jetzt in Phase 1, wieder dran: {when}.', { when }) + again;
+    if (correct) return t('Phase {from} → {to}, wieder dran: {when}.', { from: before.phase, to: after.phase, when });
+    return t('Zurück in Phase 1, wieder dran: {when}.', { when }) + again;
   }
 
   function showFeedback({ item, card, solutions, answer, check, before, after, retryItem }, overridden = false) {
@@ -316,21 +337,21 @@ function runSession(main, ctx, type) {
     const correct = check.correct || overridden;
 
     let title;
-    if (overridden) title = 'Als richtig gewertet';
-    else if (check.result === 'correct') title = 'Richtig';
-    else if (check.result === 'accent') title = 'Richtig – achte auf die Schreibweise';
-    else if (check.result === 'typo') title = 'Fast richtig – kleiner Tippfehler';
-    else title = answer.trim() ? 'Nicht ganz' : 'Das ist die Lösung';
+    if (overridden) title = t('Als richtig gewertet');
+    else if (check.result === 'correct') title = t('Richtig');
+    else if (check.result === 'accent') title = t('Richtig – achte auf die Schreibweise');
+    else if (check.result === 'typo') title = t('Fast richtig – kleiner Tippfehler');
+    else title = answer.trim() ? t('Nicht ganz') : t('Das ist die Lösung');
 
     const shown = solutions.map(displayText);
     const others = shown.filter((s) => s !== check.expected);
     // Hinweis, wenn optionale Teile (z. B. Artikel) weggelassen wurden
     const fullHint =
       correct && check.result === 'correct' && normalize(answer) !== normalize(check.expected)
-        ? `Vollständig: ${check.expected}`
+        ? t('Vollständig: {text}', { text: check.expected })
         : null;
 
-    const nextBtn = h('button', { class: 'primary big', onclick: next }, 'Weiter');
+    const nextBtn = h('button', { class: 'primary big', onclick: next }, t('Weiter'));
     const overrideBtn =
       !correct && answer.trim()
         ? h('button', {
@@ -345,9 +366,10 @@ function runSession(main, ctx, type) {
               if (retryItem) queue = queue.filter((it) => it !== retryItem);
               showFeedback({ item, card, solutions, answer, check, before, after: fixed, retryItem: null }, true);
             },
-          }, 'Ich hatte recht')
+          }, t('Ich hatte recht'))
         : null;
 
+    const message = phaseMessage(before, after, correct, retryItem);
     mount(
       main,
       header(item),
@@ -355,14 +377,14 @@ function runSession(main, ctx, type) {
         'section',
         { class: `panel card-view feedback ${correct ? 'is-correct' : 'is-wrong'}`, 'aria-live': 'polite' },
         h('p', { class: 'feedback-title', role: 'status' }, title),
-        !correct && answer.trim() ? h('p', {}, 'Deine Antwort: ', h('span', { class: 'your-answer' }, answer.trim())) : null,
-        h('p', { class: 'solution' }, correct ? '' : 'Richtig: ', h('strong', {}, check.expected)),
+        !correct && answer.trim() ? h('p', {}, t('Deine Antwort:'), ' ', h('span', { class: 'your-answer' }, answer.trim())) : null,
+        h('p', { class: 'solution' }, correct ? '' : `${t('Richtig:')} `, h('strong', {}, check.expected)),
         fullHint ? h('p', { class: 'muted' }, fullHint) : null,
-        others.length ? h('p', { class: 'muted small' }, `Auch richtig: ${others.join(' · ')}`) : null,
+        others.length ? h('p', { class: 'muted small' }, t('Auch richtig: {words}', { words: others.join(' · ') })) : null,
         termBlock(card, deck, settings, { compact: true }),
         exampleBlock(card, deck, settings),
         card.note ? h('p', { class: 'note' }, card.note) : null,
-        phaseMessage(before, after, correct, retryItem) ? h('p', { class: 'phase-msg' }, phaseMessage(before, after, correct, retryItem)) : null,
+        message ? h('p', { class: 'phase-msg' }, message) : null,
         h('div', { class: 'row' }, nextBtn, overrideBtn)
       )
     );
@@ -374,15 +396,18 @@ function runSession(main, ctx, type) {
   function showSummary() {
     stopSpeaking();
     const lines = [
-      `${stats.questions} ${stats.questions === 1 ? 'Frage' : 'Fragen'} beantwortet, ${stats.firstTry} davon beim ersten Versuch richtig.`,
+      tn(stats.questions,
+        '{n} Frage beantwortet, {first} davon beim ersten Versuch richtig.',
+        '{n} Fragen beantwortet, {first} davon beim ersten Versuch richtig.',
+        { first: stats.firstTry }),
     ];
-    if (stats.introduced) lines.push(`${stats.introduced} ${stats.introduced === 1 ? 'neues Wort' : 'neue Wörter'} in Phase 1.`);
-    if (stats.movedUp) lines.push(`${stats.movedUp} ${stats.movedUp === 1 ? 'Karte ist' : 'Karten sind'} eine Phase weiter.`);
-    if (stats.learned) lines.push(`${stats.learned} ${stats.learned === 1 ? 'Karte ist' : 'Karten sind'} jetzt gelernt.`);
-    const back = h('button', { class: 'primary big', onclick: finish }, 'Zur Übersicht');
+    if (stats.introduced) lines.push(tn(stats.introduced, '{n} neues Wort in Phase 1.', '{n} neue Wörter in Phase 1.'));
+    if (stats.movedUp) lines.push(tn(stats.movedUp, '{n} Karte ist eine Phase weiter.', '{n} Karten sind eine Phase weiter.'));
+    if (stats.learned) lines.push(tn(stats.learned, '{n} Karte ist jetzt gelernt.', '{n} Karten sind jetzt gelernt.'));
+    const back = h('button', { class: 'primary big', onclick: finish }, t('Zur Übersicht'));
     mount(
       main,
-      h('h1', {}, 'Runde beendet'),
+      h('h1', {}, t('Runde beendet')),
       h('section', { class: 'panel' }, lines.map((l) => h('p', {}, l)), back)
     );
     back.focus();
@@ -401,7 +426,7 @@ function sayTerm(card, settings) {
   sayText(displayText(card.term), settings);
 }
 
-function speakButton(text, settings, label = 'Anhören') {
+function speakButton(text, settings, label = t('Anhören')) {
   if (!speechAvailable()) return null;
   return h(
     'button',
@@ -423,7 +448,7 @@ function termBlock(card, deck, settings, { compact = false } = {}) {
       ? h('p', { class: 'small' }, h('span', { lang }, text), ` = ${card.translations.map(displayText).join(' · ')}`)
       : h('p', { class: 'term', lang }, text),
     h('div', { class: 'term-tools' },
-      ipa ? h('span', { class: 'ipa', title: 'Lautschrift' }, ipa) : null,
+      ipa ? h('span', { class: 'ipa', title: t('Lautschrift') }, ipa) : null,
       speakButton(text, settings)
     )
   );
@@ -437,6 +462,6 @@ function exampleBlock(card, deck, settings) {
     { class: 'example' },
     h('p', { lang: deck?.targetLang ?? 'es' }, sentence),
     card.exampleTranslation ? h('p', { class: 'muted' }, card.exampleTranslation) : null,
-    speakButton(sentence, settings, 'Satz anhören')
+    speakButton(sentence, settings, t('Satz anhören'))
   );
 }

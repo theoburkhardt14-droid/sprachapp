@@ -1,6 +1,7 @@
 // Sicherung: alle Daten als JSON-Datei exportieren und wieder importieren.
 
 import { getAll, loadSettings, loadProfile, replaceAll, cleanSettings } from './db.js';
+import { t } from './i18n.js';
 
 export const BACKUP_FORMAT = 'sprachapp-backup';
 export const BACKUP_VERSION = 1;
@@ -46,20 +47,20 @@ export async function downloadBackup() {
 // Prüft eine Sicherung. Gibt die bereinigten Daten zurück oder wirft einen verständlichen Fehler.
 export function validateBackup(data) {
   if (!data || data.format !== BACKUP_FORMAT) {
-    throw new Error('Das ist keine Sicherung dieser App.');
+    throw new Error(t('Das ist keine Sicherung dieser App.'));
   }
   if (data.version > BACKUP_VERSION) {
-    throw new Error('Diese Sicherung stammt aus einer neueren Version der App.');
+    throw new Error(t('Diese Sicherung stammt aus einer neueren Version der App.'));
   }
   for (const key of ['decks', 'cards', 'progress']) {
-    if (!Array.isArray(data[key])) throw new Error(`In der Sicherung fehlt „${key}“.`);
+    if (!Array.isArray(data[key])) throw new Error(t('In der Sicherung fehlt „{key}“.', { key }));
   }
   if (!data.cards.every((c) => c && typeof c.id === 'string' && typeof c.term === 'string')) {
-    throw new Error('Die Sicherung enthält fehlerhafte Karten.');
+    throw new Error(t('Die Sicherung enthält fehlerhafte Karten.'));
   }
   const okDirection = (d) => d === 'toBase' || d === 'toTarget';
   if (!data.progress.every((p) => p && typeof p.cardId === 'string' && okDirection(p.direction))) {
-    throw new Error('Die Sicherung enthält fehlerhaften Lernstand.');
+    throw new Error(t('Die Sicherung enthält fehlerhaften Lernstand.'));
   }
   return {
     decks: data.decks,
@@ -85,7 +86,7 @@ export async function importBackupText(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('Die Datei ist kein gültiges JSON.');
+    throw new Error(t('Die Datei ist kein gültiges JSON.'));
   }
   const clean = validateBackup(data);
   await replaceAll(clean);
