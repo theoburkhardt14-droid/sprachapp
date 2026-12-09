@@ -4,7 +4,7 @@
 // Ohne Internet liefert er die Kopie aus.
 // Neue Dateien in FILES eintragen und dann CACHE_VERSION erhöhen.
 
-const CACHE_VERSION = 'sprachapp-v13';
+const CACHE_VERSION = 'sprachapp-v14';
 
 const FILES = [
   './',
@@ -38,6 +38,12 @@ const FILES = [
   './data/starter-en.js',
   './data/starter-en-a1.js',
   './data/starter-en-a1-2.js',
+  './data/starter-en-a2.js',
+  './data/starter-en-a2-2.js',
+  './data/starter-en-b1.js',
+  './data/starter-en-b1-2.js',
+  './data/starter-en-b2.js',
+  './data/starter-en-b2-2.js',
   './data/starter-es-a2.js',
   './data/starter-es-b1.js',
   './data/starter-es-b2.js',
@@ -62,7 +68,10 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(FILES)));
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(
+    // cache: 'reload' holt jede Datei frisch vom Server, nicht aus dem Browser-Zwischenspeicher
+    FILES.map((file) => new Request(file, { cache: 'reload' })),
+  )));
   self.skipWaiting();
 });
 

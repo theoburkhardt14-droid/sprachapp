@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { localizeCard } from '../js/localize.js';
-import { STARTER_EN } from '../data/starter-en.js';
-import { EN_A1_1 } from '../data/starter-en-a1.js';
-import { EN_A1_2 } from '../data/starter-en-a1-2.js';
+import { STARTER_EN, STARTER_EN_ROWS } from '../data/starter-en.js';
 import { STARTER_CARDS } from '../data/starter-es.js';
 import { checkAnswer } from '../js/answer-check.js';
 
@@ -29,15 +27,17 @@ test('ohne Eintrag oder auf Deutsch bleibt die Karte, wie sie ist', () => {
   assert.equal(localizeCard(card, 'de', { en: { 'own-1': { translations: ['house'] } } }), card);
 });
 
-test('jedes A1-Wort hat eine englische Fassung', () => {
-  const a1 = STARTER_CARDS.filter((c) => c.level === 'A1');
-  assert.equal(a1.length, 500);
-  const missing = a1.filter((c) => !STARTER_EN[c.id]).map((c) => c.id);
-  assert.deepEqual(missing, []);
-});
+for (const level of ['A1', 'A2', 'B1', 'B2']) {
+  test(`jedes ${level}-Wort hat eine englische Fassung`, () => {
+    const cards = STARTER_CARDS.filter((c) => c.level === level);
+    assert.equal(cards.length, 500);
+    const missing = cards.filter((c) => !STARTER_EN[c.id]).map((c) => c.id);
+    assert.deepEqual(missing, []);
+  });
+}
 
 test('englische Einträge gehören zu echten Karten und kommen nur einmal vor', () => {
-  const numbers = [...EN_A1_1, ...EN_A1_2].map((row) => row[0]);
+  const numbers = STARTER_EN_ROWS.map((row) => row[0]);
   assert.equal(new Set(numbers).size, numbers.length, 'doppelte Nummer');
   for (const id of Object.keys(STARTER_EN)) assert.ok(byId.has(id), `${id} gibt es nicht`);
 });
@@ -49,6 +49,8 @@ test('englische Einträge sind vollständig und ohne deutsche Reste', () => {
     if (byId.get(id).example) assert.ok(entry.exampleTranslation.trim(), `${id}: Beispiel-Übersetzung fehlt`);
     const all = [...entry.translations, entry.exampleTranslation, entry.note].join(' ');
     assert.doesNotMatch(all, /\((der|die|das)\)|[äöüß]|weiblich/i, `${id}: deutscher Rest`);
+    // Apostrophe lassen sich auf dem Handy schlecht tippen
+    assert.doesNotMatch(entry.translations.join(' '), /['’]/, `${id}: Apostroph in Übersetzung`);
   }
 });
 
@@ -59,4 +61,8 @@ test('englische Antworten werden beim Lernen erkannt', () => {
   assert.equal(checkAnswer('eat', en('es-start-020').translations).correct, true);
   assert.equal(checkAnswer('thanks', en('es-start-002').translations).correct, true);
   assert.equal(checkAnswer('Hund', en('es-start-477').translations).correct, false);
+  // je ein Beispiel aus A2, B1 und B2
+  assert.equal(checkAnswer('key', en('es-start-101').translations).correct, true);
+  assert.equal(checkAnswer('to get used to', en('es-start-206').translations).correct, true);
+  assert.equal(checkAnswer('however', en('es-start-305').translations).correct, true);
 });
