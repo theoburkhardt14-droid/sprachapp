@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localizeCard } from '../js/localize.js';
+import { localizeCard, localizeLesson } from '../js/localize.js';
+import { GRAMMAR_EN } from '../data/grammar-en.js';
+import { GRAMMAR_LESSONS } from '../data/grammar-es.js';
 import { STARTER_EN, STARTER_EN_ROWS } from '../data/starter-en.js';
 import { STARTER_CARDS } from '../data/starter-es.js';
 import { checkAnswer } from '../js/answer-check.js';
@@ -65,4 +67,55 @@ test('englische Antworten werden beim Lernen erkannt', () => {
   assert.equal(checkAnswer('key', en('es-start-101').translations).correct, true);
   assert.equal(checkAnswer('to get used to', en('es-start-206').translations).correct, true);
   assert.equal(checkAnswer('however', en('es-start-305').translations).correct, true);
+});
+
+// ---------- Grammatik ----------
+
+test('localizeLesson ersetzt Erklärungen, lässt Spanisch und IDs gleich', () => {
+  const lesson = {
+    id: 'l1', level: 'A1', title: 'Titel', summary: 'Kurz', blocks: [{ type: 'text', text: 'Deutsch' }],
+    exercises: [{ id: 'l1-1', sentence: 'Soy {{yo}}.', hint: 'ich', translation: 'Ich bin es.', explain: 'Weil.' }],
+  };
+  const dicts = { en: { l1: { title: 'Title', summary: 'Short', blocks: [{ type: 'text', text: 'English' }], exercises: [['I', 'It is me.']] } } };
+  const en = localizeLesson(lesson, 'en', dicts);
+  assert.equal(en.title, 'Title');
+  assert.equal(en.blocks[0].text, 'English');
+  assert.deepEqual(en.exercises[0], { id: 'l1-1', sentence: 'Soy {{yo}}.', hint: 'I', translation: 'It is me.', explain: '' });
+  assert.equal(lesson.title, 'Titel'); // Original bleibt
+  assert.equal(localizeLesson(lesson, 'de', dicts), lesson);
+});
+
+test('jede Grammatik-Lektion hat eine englische Fassung mit gleichem Aufbau', () => {
+  const ids = GRAMMAR_LESSONS.map((l) => l.id);
+  assert.deepEqual(Object.keys(GRAMMAR_EN).sort(), [...ids].sort());
+  for (const lesson of GRAMMAR_LESSONS) {
+    const en = GRAMMAR_EN[lesson.id];
+    assert.ok(en.title && en.summary, `${lesson.id}: Titel fehlt`);
+    assert.equal(en.exercises.length, lesson.exercises.length, `${lesson.id}: Zahl der Übungen`);
+    lesson.exercises.forEach((ex, i) => {
+      const [hint, translation, explain = ''] = en.exercises[i];
+      assert.ok(translation.trim(), `${ex.id}: Übersetzung fehlt`);
+      assert.equal(Boolean(hint), Boolean(ex.hint), `${ex.id}: Hinweis`);
+      assert.equal(Boolean(explain), Boolean(ex.explain), `${ex.id}: Begründung`);
+    });
+    assert.deepEqual(en.blocks.map((b) => b.type), lesson.blocks.map((b) => b.type), `${lesson.id}: Blöcke`);
+    lesson.blocks.forEach((block, i) => {
+      const enBlock = en.blocks[i];
+      if (block.type === 'table') {
+        assert.equal(enBlock.head.length, block.head.length, `${lesson.id}: Tabellenkopf`);
+        assert.deepEqual(enBlock.rows.map((r) => r.length), block.rows.map((r) => r.length), `${lesson.id}: Tabellenzeilen`);
+      }
+      if (block.type === 'examples') {
+        // Die spanischen Beispielsätze bleiben genau gleich
+        assert.deepEqual(enBlock.items.map(([es]) => es), block.items.map(([es]) => es), `${lesson.id}: Beispiele`);
+      }
+    });
+  }
+});
+
+test('englische Grammatik ohne deutsche Reste', () => {
+  for (const [id, entry] of Object.entries(GRAMMAR_EN)) {
+    const all = JSON.stringify(entry);
+    assert.doesNotMatch(all, /[äöüßÄÖÜ]|weiblich|männlich|Beispiel|Person\b/, `${id}: deutscher Rest`);
+  }
 });

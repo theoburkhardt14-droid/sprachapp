@@ -21,7 +21,8 @@ import { dueLessons } from '../grammar.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { goalPanel } from './progress.js';
 import { t, tn, getLang } from '../i18n.js';
-import { localizeCard } from '../localize.js';
+import { localizeCard, localizeLesson } from '../localize.js';
+import { GRAMMAR_EN } from '../../data/grammar-en.js';
 import { STARTER_EN } from '../../data/starter-en.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
@@ -107,7 +108,7 @@ function showOverview(main, ctx) {
     ? h('section', { class: 'panel' },
         h('h2', {}, t('Grammatik wiederholen')),
         h('ul', { class: 'due-lessons' },
-          lessonsDue.map((l) => h('li', {}, h('a', { class: 'button secondary', href: `#grammatik/${l.id}/wiederholen` }, l.title)))
+          lessonsDue.map((l) => h('li', {}, h('a', { class: 'button secondary', href: `#grammatik/${l.id}/wiederholen` }, localizeLesson(l, getLang(), { en: GRAMMAR_EN }).title)))
         ),
         h('p', { class: 'muted small' }, t('Je 5 kurze Aufgaben.'))
       )

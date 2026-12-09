@@ -24,6 +24,7 @@ Verboten sind: Werbung, Abo, Energie- oder Herzen-Limits, Ranglisten, Streak-Dru
 - Einstellungen immer mit `{ ...ctx.data.settings, ...neu }` speichern, sonst gehen andere Werte verloren.
 - Oberflächensprache (Deutsch/Englisch): Texte immer als `t('deutscher Text')` aus `js/i18n.js` schreiben, Platzhalter mit `{name}`, Einzahl/Mehrzahl mit `tn()`. Jeder neue Text braucht einen Eintrag in `js/i18n-en.js` (`tests/i18n.test.js` prüft das). Einstellung `uiLang` ('de' | 'en' | null = wie das Gerät). CSV-Spaltennamen bleiben deutsch.
 - Englische Wortfassung: `data/starter-en-*.js` (Zeilen `[Nummer, 'a|b', Beispiel-Übersetzung, Notiz]`), gesammelt in `data/starter-en.js`, angewendet über `localizeCard` in `js/localize.js` (rein). Die gespeicherte Karte bleibt deutsch, der Lernstand hängt an der ID. Verben mit „(to)“, Nomen ohne Artikel, keine Apostrophe in Übersetzungen. `tests/localize.test.js` prüft Vollständigkeit je Niveau.
+- Englische Grammatik: `data/grammar-en-*.js` nach Lektions-ID (Titel, Zusammenfassung, ganze Blöcke, Übungen als `[Hinweis, Übersetzung, Begründung]` in derselben Reihenfolge), gesammelt in `data/grammar-en.js`, angewendet über `localizeLesson`. Spanische Sätze und Antworten stehen nur in `grammar-es*.js`. Neue Lektion = auch englischen Eintrag schreiben (Test prüft Aufbau und spanische Beispiele).
 - Aussprache: `js/speech.js` (Browser-Sprachausgabe), Lautschrift `js/ipa.js` (Regeln, getestet in `tests/ipa.test.js`). Nie vorlesen, wenn es die Antwort verrät.
 
 ## Wiederholungslogik (Karteikasten mit 6 Phasen)

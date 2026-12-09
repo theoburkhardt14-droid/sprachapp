@@ -45,7 +45,7 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Oben rechts zeigt ein Knopf die Flagge und den Namen der aktuellen Sprache. Ein Tipp darauf öffnet die Auswahl: **Deutsch** oder **English**.
 - Beim ersten Start nimmt die App die Sprache des Geräts (Englisch, wenn das Gerät auf Englisch steht, sonst Deutsch). Danach gilt die Sprache, die du gewählt hast.
 - Der Lernstand bleibt beim Wechsel erhalten.
-- Auf Englisch fragt die App Spanisch ↔ Englisch ab. Englische Übersetzungen gibt es für alle 2000 Startwörter (A1 bis B2). Die Grammatik-Lektionen sind noch auf Deutsch. Eigene Wörter erscheinen so, wie du sie angelegt hast.
+- Auf Englisch fragt die App Spanisch ↔ Englisch ab. Englische Übersetzungen gibt es für alle 2000 Startwörter (A1 bis B2) und alle 32 Grammatik-Lektionen. Eigene Wörter erscheinen so, wie du sie angelegt hast.
 
 ## Grammatik
 

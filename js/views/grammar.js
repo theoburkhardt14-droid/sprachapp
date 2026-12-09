@@ -22,10 +22,17 @@ import { requeue } from '../session.js';
 import { toDateKey, isDue } from '../srs.js';
 import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable } from '../speech.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
+import { localizeLesson } from '../localize.js';
+import { GRAMMAR_EN } from '../../data/grammar-en.js';
+
+// Lektionen in der Sprache der Oberfläche (Spanisch und Lernstand bleiben gleich)
+function shownLessons() {
+  return GRAMMAR_LESSONS.map((lesson) => localizeLesson(lesson, getLang(), { en: GRAMMAR_EN }));
+}
 
 export function render(main, ctx, [lessonId, mode] = []) {
-  const lesson = GRAMMAR_LESSONS.find((l) => l.id === lessonId);
+  const lesson = shownLessons().find((l) => l.id === lessonId);
   if (!lesson) return showList(main, ctx);
   if (mode === 'ueben') return runRound(main, ctx, lesson, 'full');
   if (mode === 'wiederholen') return runRound(main, ctx, lesson, 'review');
@@ -48,14 +55,15 @@ const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · M
 
 function showList(main, ctx) {
   const today = toDateKey();
-  const levels = [...new Set(GRAMMAR_LESSONS.map((l) => l.level))];
+  const lessons = shownLessons();
+  const levels = [...new Set(lessons.map((l) => l.level))];
   mount(
     main,
     h('h1', {}, t('Grammatik')),
     h('p', { class: 'muted' }, t('Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen. Du kannst jede Lektion jederzeit öffnen.')),
     levels.map((level) => [
       h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ? t(LEVEL_NAMES[level]) : level),
-      lessonList(ctx, GRAMMAR_LESSONS.filter((l) => l.level === level), today),
+      lessonList(ctx, lessons.filter((l) => l.level === level), today),
     ])
   );
 }
@@ -107,9 +115,9 @@ function renderBlock(block, settings) {
   }
   if (block.type === 'examples') {
     return h('ul', { class: 'examples' },
-      block.items.map(([es, de]) =>
+      block.items.map(([es, meaning]) =>
         h('li', {},
-          h('div', {}, h('p', { lang: 'es' }, es), h('p', { class: 'muted small' }, de)),
+          h('div', {}, h('p', { lang: 'es' }, es), h('p', { class: 'muted small' }, meaning)),
           speakBtn(es, settings)
         )
       )
