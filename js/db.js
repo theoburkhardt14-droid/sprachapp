@@ -7,6 +7,7 @@
 //   kv        Einstellungen und Meta   Schlüssel: key
 //   lessonProgress  Lernstand der Grammatik-Lektionen   Schlüssel: lessonId (ab DB-Version 2)
 //   activity  Tagesprotokoll (Antworten je Tag)        Schlüssel: date (ab DB-Version 3)
+//   badges    erreichte Abzeichen der Wort-Pakete      Schlüssel: key, z. B. "A1|sport" (ab DB-Version 4)
 //
 // Wenn sich der Aufbau ändert: DB_VERSION erhöhen und in onupgradeneeded ergänzen.
 
@@ -14,8 +15,8 @@ import { DEFAULT_INTERVALS, normalizeIntervals } from './srs.js';
 import { recordAnswer, emptyDay } from './progress.js';
 
 const DB_NAME = 'sprachapp';
-const DB_VERSION = 3;
-export const SCHEMA_VERSION = 3;
+const DB_VERSION = 4;
+export const SCHEMA_VERSION = 4;
 
 export const DEFAULT_SETTINGS = {
   intervals: DEFAULT_INTERVALS,
@@ -51,6 +52,8 @@ export function openDb() {
       if (!db.objectStoreNames.contains('lessonProgress')) db.createObjectStore('lessonProgress', { keyPath: 'lessonId' });
       // Version 3 (Etappe 5): Tagesprotokoll für das Tagesziel
       if (!db.objectStoreNames.contains('activity')) db.createObjectStore('activity', { keyPath: 'date' });
+      // Version 4: Abzeichen der Wort-Pakete (bleiben für immer)
+      if (!db.objectStoreNames.contains('badges')) db.createObjectStore('badges', { keyPath: 'key' });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -128,10 +131,10 @@ export async function logAnswer(date, options) {
 }
 
 // Alles ersetzen (für den Import eines Backups) – in einem Schritt, damit nichts halb passiert.
-export async function replaceAll({ decks, cards, progress, settings, profile, lessonProgress = [], activity = [] }) {
+export async function replaceAll({ decks, cards, progress, settings, profile, lessonProgress = [], activity = [], badges = [] }) {
   const db = await openDb();
-  const tx = db.transaction(['decks', 'cards', 'progress', 'kv', 'lessonProgress', 'activity'], 'readwrite');
-  const stores = { decks, cards, progress, lessonProgress, activity };
+  const tx = db.transaction(['decks', 'cards', 'progress', 'kv', 'lessonProgress', 'activity', 'badges'], 'readwrite');
+  const stores = { decks, cards, progress, lessonProgress, activity, badges };
   for (const [name, rows] of Object.entries(stores)) {
     const os = tx.objectStore(name);
     os.clear();

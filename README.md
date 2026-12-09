@@ -29,7 +29,8 @@ Damit prüfst du die Lernlogik: Phasen, Antwortprüfung, Lernrunde und Sicherung
 - Eine Karte in Phase *n* kommt nach diesem Abstand wieder: **1, 3, 7, 21, 60, 180 Tage**. Die Werte lassen sich in den Einstellungen ändern.
 - Wer Phase 6 besteht, hat das Wort **gelernt**. Es kommt dann nicht mehr automatisch und fällt auch nie zurück in Phase 1.
 - Neue Wörter kommen in kleinen Portionen, Standard sind 8 pro Runde. Fällige Wörter kommen immer zuerst.
-- **Niveau für Niveau:** Neue A2-Wörter kommen erst, wenn 80 % der A1-Wörter mindestens Phase 4 erreicht haben (die ersten drei Phasen also geschafft sind). Die übrigen A1-Wörter kommen danach weiter vor den A2-Wörtern dran. Von A2 nach B1 und von B1 nach B2 gilt dasselbe. Auf der Seite *Lernen* steht, wie weit du bist. Eigene Wörter ohne Niveau sind nie gesperrt.
+- **Wort-Pakete mit Abzeichen:** Jedes Thema hat je Niveau ein Paket, z. B. „A1 · Sport & Freizeit“. Wenn 80 % seiner Wörter mindestens Phase 3 erreicht haben, gibt es ein Abzeichen, und „A2 · Sport & Freizeit“ öffnet sich. Übrige Wörter des niedrigeren Niveaus kommen weiter zuerst dran. Ein Abzeichen bleibt für immer. Auf der Seite *Lernen* steht, welches Paket sich als Nächstes öffnet, unter *Fortschritt* siehst du alle Abzeichen. Eigene Wörter ohne Niveau sind nie gesperrt.
+- **Grammatik-Pfad:** Die Lektionen sind ein Weg von oben nach unten, die nächste ist „als Nächstes empfohlen“. Ab 80 % in einer Runde ist eine Lektion geschafft, für jedes Niveau gibt es ein Abzeichen. Gesperrt ist keine Lektion.
 - Die App akzeptiert auch: andere Groß- und Kleinschreibung, fehlende Akzente (mit Hinweis), mehrere richtige Übersetzungen, weggelassene Teile in Klammern wie „(el) café“ und kleine Tippfehler (abschaltbar).
 - Hat die App dich zu Unrecht als falsch gewertet, tippe auf **„Ich hatte recht“**.
 

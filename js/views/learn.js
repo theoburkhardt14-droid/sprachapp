@@ -9,9 +9,9 @@ import {
   plainExample,
   progressKey,
   activeDirections,
-  levelGate,
-  LEVEL_GATE_PHASE,
 } from '../session.js';
+import { packStates, nextLockedPack, PACK_PHASE } from '../packs.js';
+import { packLabel } from './badges.js';
 import { review, introduce, newProgress, toDateKey, MAX_PHASE } from '../srs.js';
 import { checkAnswer, displayText, normalize } from '../answer-check.js';
 import { put, logAnswer } from '../db.js';
@@ -98,18 +98,29 @@ function showOverview(main, ctx) {
     ];
   }
 
-  // Wann das nächste Niveau startet
-  const gate = levelGate(data);
-  const gateNote = gate.next
+  // Welches Wort-Paket sich als Nächstes öffnet
+  const packs = packStates({ cards: data.cards, progress: data.progress, directions: activeDirections(data.settings.direction), decks: data.decks, earned: data.badges ?? [] });
+  const upcoming = nextLockedPack(packs, data.profile?.topics ?? []);
+  const gateNote = upcoming
     ? h('p', { class: 'muted small' },
-        t('Neue {next}-Wörter kommen, sobald {needed} von {total} {level}-Wörtern (80 %) Phase {phase} erreicht haben. Geschafft: {ready}.', {
-          next: gate.next,
-          needed: gate.needed,
-          total: gate.total,
-          level: gate.level,
-          phase: LEVEL_GATE_PHASE,
-          ready: gate.ready,
+        t('„{next}“ öffnet sich, sobald {needed} von {total} Wörtern aus „{prev}“ Phase {phase} erreicht haben. Geschafft: {ready}.', {
+          next: packLabel(upcoming.pack.key),
+          prev: packLabel(upcoming.prev.key),
+          needed: upcoming.prev.needed,
+          total: upcoming.prev.total,
+          phase: PACK_PHASE,
+          ready: upcoming.prev.ready,
         }))
+    : null;
+
+  // Gerade erreichte Abzeichen (einmal zeigen)
+  const fresh = data.newBadges ?? [];
+  const badgePanel = fresh.length
+    ? h('section', { class: 'panel new-badges', role: 'status' },
+        h('h2', {}, tn(fresh.length, 'Neues Abzeichen', 'Neue Abzeichen')),
+        h('ul', { class: 'stat-list' }, fresh.map((key) => h('li', {}, '★ ', packLabel(key)))),
+        h('p', { class: 'muted small' }, t('Damit öffnet sich das nächste Niveau dieses Themas. Ein Abzeichen bleibt, auch wenn Wörter später wiederholt werden müssen.'))
+      )
     : null;
 
   // Fällige Grammatik-Lektionen
@@ -133,6 +144,7 @@ function showOverview(main, ctx) {
   mount(
     main,
     h('h1', {}, t('Lernen')),
+    badgePanel,
     h('section', { class: 'panel' }, startArea, gateNote),
     data.settings.dailyGoal ? goalPanel(data, today) : null,
     grammarPanel,

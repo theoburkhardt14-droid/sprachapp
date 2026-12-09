@@ -8,7 +8,8 @@ import { levelOverview, currentLevel, overallRatio, goalStatus, activityTotals, 
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { t, tn, locale } from '../i18n.js';
 import { grammarBadges } from '../grammar.js';
-import { badgeList } from './badges.js';
+import { badgeList, packGrid } from './badges.js';
+import { packStates } from '../packs.js';
 
 // Abgerundet, damit nie "100 %" erscheint, bevor alles geschafft ist.
 // Unter 10 % mit einer Nachkommastelle, damit sich auch kleine Schritte zeigen.
@@ -92,11 +93,14 @@ export function render(main, ctx) {
           )
         )
       ),
-      h('p', { class: 'muted small' }, t('Jedes Niveau ist ein Sechstel des Weges. Neue Wörter eines Niveaus kommen, wenn 80 % der Wörter des Niveaus davor Phase 4 erreicht haben.'))
+      h('p', { class: 'muted small' }, t('Jedes Niveau ist ein Sechstel des Weges.'))
     ),
     h('section', { class: 'panel' },
       h('h2', {}, t('Abzeichen')),
       h('p', { class: 'muted small' }, t('Für Gekonntes, nicht für Fleiß unter Druck. Ein erreichtes Abzeichen bleibt.')),
+      h('h3', {}, t('Wörter')),
+      packGrid(packStates({ cards: data.cards, progress: data.progress, directions: activeDirections(data.settings.direction), decks: data.decks, earned: data.badges ?? [] })),
+      h('p', { class: 'muted small' }, t('Ein Abzeichen je Thema und Niveau: 80 % der Wörter in Phase 3. Danach öffnet sich das nächste Niveau des Themas.')),
       h('h3', {}, t('Grammatik')),
       badgeList(grammarBadges(GRAMMAR_LESSONS, data.lessonProgress ?? []).map((b) => ({
         short: b.level,

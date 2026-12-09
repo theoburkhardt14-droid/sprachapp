@@ -28,6 +28,15 @@ test('Grammatik-Lernstand: alte Sicherungen ohne, neue mit', () => {
   assert.deepEqual(validateBackup(withLessons).lessonProgress, [{ lessonId: 'es-a1-gustar', phase: 2 }]);
 });
 
+test('Abzeichen der Wort-Pakete: alte Sicherungen ohne, neue bereinigt', () => {
+  assert.deepEqual(validateBackup(valid).badges, []);
+  const withBadges = { ...valid, badges: [{ key: 'A1|sport', earnedAt: '2026-12-01' }, { key: 'A2|essen' }, { kaputt: true }] };
+  assert.deepEqual(validateBackup(withBadges).badges, [
+    { key: 'A1|sport', earnedAt: '2026-12-01' },
+    { key: 'A2|essen', earnedAt: null },
+  ]);
+});
+
 test('Tagesprotokoll und Tagesziel: alte Sicherungen ohne, neue bereinigt', () => {
   assert.deepEqual(validateBackup(valid).activity, []);
   assert.equal(validateBackup(valid).settings.dailyGoal, 20);

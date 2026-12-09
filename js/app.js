@@ -1,6 +1,9 @@
 // Einstiegspunkt der App: Daten laden, Bildschirm anzeigen, Navigation.
 
-import { getAll, syncStarter, loadSettings, saveSettings, loadProfile, requestPersistence } from './db.js';
+import { getAll, putMany, syncStarter, loadSettings, saveSettings, loadProfile, requestPersistence } from './db.js';
+import { packStates, newlyEarned } from './packs.js';
+import { activeDirections } from './session.js';
+import { toDateKey } from './srs.js';
 import { setLang, getLang, detectLang, t } from './i18n.js';
 import { renderTargetSwitch } from './target-switch.js';
 import { STARTER_DECK, STARTER_VERSION, starterCardsSince } from '../data/starter-es.js';
@@ -31,7 +34,7 @@ const ctx = {
   data: null,
   // Daten neu laden, Bildschirm bleibt
   async reload() {
-    const [decks, cards, progress, settings, profile, lessonProgress, activity] = await Promise.all([
+    const [decks, cards, progress, settings, profile, lessonProgress, activity, badges] = await Promise.all([
       getAll('decks'),
       getAll('cards'),
       getAll('progress'),
@@ -39,8 +42,10 @@ const ctx = {
       loadProfile(),
       getAll('lessonProgress'),
       getAll('activity'),
+      getAll('badges'),
     ]);
-    ctx.data = { decks, cards, progress, settings, profile, lessonProgress, activity };
+    ctx.data = { decks, cards, progress, settings, profile, lessonProgress, activity, badges, newBadges: [] };
+    await saveNewBadges();
   },
   // Daten neu laden und aktuellen Bildschirm neu zeichnen
   // Sprache der App wechseln (Einstellungen, erster Start)
@@ -56,6 +61,19 @@ const ctx = {
     showRoute();
   },
 };
+
+// Gerade geschaffte Wort-Pakete als Abzeichen speichern (sie bleiben dann für immer).
+// newBadges merkt sich die neuen, damit "Lernen" sie einmal zeigen kann.
+async function saveNewBadges() {
+  const d = ctx.data;
+  const packs = packStates({ cards: d.cards, progress: d.progress, directions: activeDirections(d.settings.direction), decks: d.decks, earned: d.badges });
+  const keys = newlyEarned(packs, d.badges);
+  if (!keys.length) return;
+  const rows = keys.map((key) => ({ key, earnedAt: toDateKey() }));
+  await putMany('badges', rows);
+  d.badges = [...d.badges, ...rows];
+  d.newBadges = keys;
+}
 
 // "#grammatik/es-a1-gustar/ueben" → Name "grammatik", Parameter ["es-a1-gustar", "ueben"]
 function currentRoute() {

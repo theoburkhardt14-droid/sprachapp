@@ -10,6 +10,7 @@
 // damit die Tests immer dasselbe Ergebnis bekommen.
 
 import { isDue } from './srs.js';
+import { PACK_LEVELS, packStates, isCardUnlocked } from './packs.js';
 
 export function activeDirections(setting) {
   if (setting === 'both') return ['toBase', 'toTarget'];
@@ -99,62 +100,23 @@ export function orderNewCards(cards, { decks = [], profile = null } = {}) {
   return [...roundRobin(active.filter(isPreferred)), ...roundRobin(active.filter((c) => !isPreferred(c)))];
 }
 
-// ---------- Niveau-Stufen ----------
+// ---------- Freischaltung ----------
 //
-// Neue Wörter eines Niveaus kommen erst, wenn 80 % der Wörter des Niveaus davor
-// mindestens Phase 4 erreicht haben (also die ersten drei Phasen geschafft sind).
-// So lernt man nicht zu viele neue Wörter auf einmal, aber ein paar schwierige
-// Wörter halten einen auch nicht auf. Übrige Wörter des niedrigeren Niveaus kommen zuerst.
-// Wörter ohne Niveau (eigene Listen) sind nie gesperrt.
+// Neue Wörter kommen nach Wort-Paketen (ein Niveau eines Themas, siehe packs.js):
+// "A2 · Sport" öffnet sich, sobald 80 % von "A1 · Sport" Phase 3 erreicht haben.
+// Übrige Wörter des niedrigeren Niveaus kommen zuerst.
+// Wörter ohne Niveau oder ohne Thema (eigene Listen) sind nie gesperrt.
 
-export const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-export const LEVEL_GATE_PHASE = 4;
-export const LEVEL_GATE_SHARE = 0.8;
-
-// Ergebnis: { level, ready, needed, total, next }
-//   level  höchstes Niveau, aus dem gerade neue Wörter kommen dürfen (null = keine Niveau-Inhalte)
-//   ready  wie viele Wörter dieses Niveaus schon Phase 4 erreicht haben, total = alle des Niveaus
-//   needed wie viele es sein müssen, damit das nächste Niveau startet (80 %)
-//   next   das nächste Niveau mit Inhalten, das danach freigeschaltet wird (oder null)
-export function levelGate({ cards, progress, settings, decks = [] }) {
-  const directions = activeDirections(settings.direction);
-  const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
-  const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
-  const isReady = (card) =>
-    directions.every((d) => {
-      const p = byKey.get(progressKey(card.id, d));
-      return p && (p.learned || p.phase >= LEVEL_GATE_PHASE);
-    });
-
-  const levels = LEVEL_ORDER.map((level) => ({
-    level,
-    cards: cards.filter((c) => c.level === level && !paused.has(c.deckId)),
-  })).filter((l) => l.cards.length > 0);
-  if (!levels.length) return { level: null, ready: 0, needed: 0, total: 0, next: null };
-
-  for (let i = 0; i < levels.length; i++) {
-    const { level, cards: levelCards } = levels[i];
-    const ready = levelCards.filter(isReady).length;
-    const needed = Math.ceil(levelCards.length * LEVEL_GATE_SHARE);
-    if (ready < needed || i === levels.length - 1) {
-      return { level, ready, needed, total: levelCards.length, next: levels[i + 1]?.level ?? null };
-    }
-  }
-}
-
-// Darf diese Karte schon als neue Karte kommen?
-export function isUnlocked(card, gate) {
-  if (!LEVEL_ORDER.includes(card.level) || !gate.level) return true;
-  return LEVEL_ORDER.indexOf(card.level) <= LEVEL_ORDER.indexOf(gate.level);
-}
+export const LEVEL_ORDER = PACK_LEVELS;
 
 // Hauptfunktion: fällige Karten zuerst, danach eine kleine Portion neuer Karten.
-export function buildSession({ cards, progress, settings, today, decks = [], profile = null, random = Math.random }) {
+// badges: gespeicherte Abzeichen der Wort-Pakete (Store "badges")
+export function buildSession({ cards, progress, settings, today, decks = [], profile = null, badges = [], random = Math.random }) {
   const directions = activeDirections(settings.direction);
   const byKey = new Map(progress.map((p) => [progressKey(p.cardId, p.direction), p]));
   // Ausgeschaltete Listen pausieren komplett (auch fällige Karten warten)
   const paused = new Set(decks.filter((d) => d.active === false).map((d) => d.id));
-  const gate = levelGate({ cards, progress, settings, decks });
+  const packs = packStates({ cards, progress, directions, decks, earned: badges });
 
   const due = [];
   const newCards = [];
@@ -166,7 +128,7 @@ export function buildSession({ cards, progress, settings, today, decks = [], pro
       if (!p || p.phase < 1) isNewCard = true;
       else if (isDue(p, today)) due.push({ card, direction, p });
     }
-    if (isNewCard && isUnlocked(card, gate)) newCards.push(card);
+    if (isNewCard && isCardUnlocked(card, packs)) newCards.push(card);
   }
 
   // Am längsten überfällig zuerst, bei Gleichstand niedrige Phase zuerst.
@@ -181,9 +143,11 @@ export function buildSession({ cards, progress, settings, today, decks = [], pro
 
   // Neue Karten: erst alle in der ersten Richtung, dann alle in der zweiten.
   // So liegen die beiden Richtungen einer Karte weit auseinander.
-  // Niedrigeres Niveau zuerst (Wörter ohne Niveau zählen wie das aktuelle Niveau),
+  // Niedrigeres Niveau zuerst (Wörter ohne Niveau zählen wie das niedrigste Niveau unter den neuen Wörtern),
   // innerhalb eines Niveaus bleibt die Reihenfolge nach Themen.
-  const rank = (card) => LEVEL_ORDER.indexOf(LEVEL_ORDER.includes(card.level) ? card.level : gate.level);
+  const leveled = newCards.filter((c) => LEVEL_ORDER.includes(c.level)).map((c) => LEVEL_ORDER.indexOf(c.level));
+  const lowest = leveled.length ? Math.min(...leveled) : 0;
+  const rank = (card) => (LEVEL_ORDER.includes(card.level) ? LEVEL_ORDER.indexOf(card.level) : lowest);
   const ordered = orderNewCards(newCards, { decks, profile })
     .map((card, i) => ({ card, i }))
     .sort((a, b) => rank(a.card) - rank(b.card) || a.i - b.i)

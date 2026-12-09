@@ -403,6 +403,28 @@ a.button { text-decoration: none; }
 }
 .badge.is-earned .badge-medal { border: 3px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
 .badge-text { display: flex; flex-direction: column; line-height: 1.3; }
+
+/* Wort-Pakete: je Thema eine Zeile mit Orden A1 … B2 */
+.pack-grid { list-style: none; padding: 0; margin: 8px 0; }
+.pack-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.pack-row:last-child { border-bottom: none; }
+.pack-topic { font-size: 0.92rem; }
+.pack-medals { display: flex; gap: 6px; flex: none; }
+.pack-medal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.pack-medal.is-earned { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); }
+.pack-medal.is-locked { border-style: solid; opacity: 0.45; }
+.new-badges { border-color: var(--accent); }
+.new-badges ul { list-style: none; padding-left: 0; }
 .lesson p { line-height: 1.6; }
 .table-wrap { overflow-x: auto; margin: 4px 0 16px; }
 .grammar-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }

@@ -7,7 +7,7 @@ export const BACKUP_FORMAT = 'sprachapp-backup';
 export const BACKUP_VERSION = 1;
 
 export async function createBackup(now = new Date()) {
-  const [decks, cards, progress, settings, profile, lessonProgress, activity] = await Promise.all([
+  const [decks, cards, progress, settings, profile, lessonProgress, activity, badges] = await Promise.all([
     getAll('decks'),
     getAll('cards'),
     getAll('progress'),
@@ -15,6 +15,7 @@ export async function createBackup(now = new Date()) {
     loadProfile(),
     getAll('lessonProgress'),
     getAll('activity'),
+    getAll('badges'),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -27,6 +28,7 @@ export async function createBackup(now = new Date()) {
     profile,
     lessonProgress,
     activity,
+    badges,
   };
 }
 
@@ -77,6 +79,12 @@ export function validateBackup(data) {
       ? data.activity
           .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(d.date))
           .map((d) => ({ date: d.date, answers: Math.max(0, Number(d.answers) || 0), correct: Math.max(0, Number(d.correct) || 0) }))
+      : [],
+    // Abzeichen der Wort-Pakete gibt es erst ab DB-Version 4
+    badges: Array.isArray(data.badges)
+      ? data.badges
+          .filter((b) => b && typeof b.key === 'string')
+          .map((b) => ({ key: b.key, earnedAt: typeof b.earnedAt === 'string' ? b.earnedAt : null }))
       : [],
   };
 }
