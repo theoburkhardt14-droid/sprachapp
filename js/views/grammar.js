@@ -17,6 +17,8 @@ import {
   applyLessonResult,
   countsForBox,
   newLessonProgress,
+  grammarPath,
+  grammarBadges,
 } from '../grammar.js';
 import { requeue } from '../session.js';
 import { toDateKey, isDue } from '../srs.js';
@@ -53,30 +55,47 @@ function statusText(p, today) {
 
 const LEVEL_NAMES = { A1: 'A1 · Einstieg', A2: 'A2 · Grundlagen', B1: 'B1 · Mittelstufe', B2: 'B2 · Gehobene Mittelstufe' };
 
+// Der Lernpfad: Lektionen der Reihe nach, die nächste ist empfohlen, gesperrt ist nichts.
 function showList(main, ctx) {
   const today = toDateKey();
-  const lessons = shownLessons();
-  const levels = [...new Set(lessons.map((l) => l.level))];
+  const path = grammarPath(shownLessons(), ctx.data.lessonProgress ?? []);
+  const badges = grammarBadges(GRAMMAR_LESSONS, ctx.data.lessonProgress ?? []);
+  const levels = [...new Set(path.map((s) => s.lesson.level))];
   mount(
     main,
     h('h1', {}, t('Grammatik')),
-    h('p', { class: 'muted' }, t('Kurze Erklärungen mit Übungen zum Tippen. Eine Lektion, die du geübt hast, kommt in den Karteikasten und meldet sich zum Wiederholen. Du kannst jede Lektion jederzeit öffnen.')),
-    levels.map((level) => [
-      h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ? t(LEVEL_NAMES[level]) : level),
-      lessonList(ctx, lessons.filter((l) => l.level === level), today),
-    ])
+    h('p', { class: 'muted' }, t('Geh den Weg von oben nach unten. Eine Lektion ist geschafft, wenn du in einer Übungsrunde mindestens 80 % richtig hast. Für jedes Niveau gibt es ein Abzeichen. Du kannst jede Lektion trotzdem jederzeit öffnen.')),
+    levels.map((level) => {
+      const b = badges.find((x) => x.level === level);
+      return [
+        h('div', { class: 'level-heading-row' },
+          h('h2', { class: 'level-heading' }, LEVEL_NAMES[level] ? t(LEVEL_NAMES[level]) : level),
+          h('span', { class: `level-badge${b.earned ? ' is-earned' : ''}` },
+            b.earned ? t('Abzeichen erreicht') : t('{done} von {total} geschafft', { done: b.done, total: b.total }))
+        ),
+        lessonList(ctx, path.filter((s) => s.lesson.level === level), today),
+      ];
+    })
   );
 }
 
-function lessonList(ctx, lessons, today) {
-  return h('ul', { class: 'card-list' },
-    lessons.map((lesson) => {
+// Zustand für Screenreader (sichtbar sind Haken, Nummer und "Als Nächstes empfohlen")
+function stepLabel(state) {
+  if (state === 'done') return t('geschafft');
+  return state === 'next' ? t('als Nächstes empfohlen') : t('noch nicht dran');
+}
+
+function lessonList(ctx, steps, today) {
+  return h('ol', { class: 'card-list path' },
+    steps.map(({ lesson, state }) => {
       const p = progressOf(ctx, lesson.id);
-      return h('li', {},
-        h('a', { class: 'card-row lesson-row', href: `#grammatik/${lesson.id}` },
+      return h('li', { class: `path-step is-${state}` },
+        h('a', { class: 'card-row lesson-row', href: `#grammatik/${lesson.id}`, 'aria-current': state === 'next' ? 'step' : null },
+          h('span', { class: 'path-dot', 'aria-hidden': 'true' }, state === 'done' ? '✓' : String(lesson.order)),
           h('span', { class: 'card-row-main' },
-            h('strong', {}, `${lesson.order}. ${lesson.title}`),
-            h('span', { class: 'muted small' }, lesson.summary)
+            h('strong', {}, lesson.title),
+            h('span', { class: 'muted small' }, lesson.summary),
+            state === 'next' ? h('span', { class: 'next-label small' }, t('Als Nächstes empfohlen')) : h('span', { class: 'sr-only' }, stepLabel(state))
           ),
           h('span', { class: 'card-row-status small' },
             h('span', { class: isDue(p, today) ? 'due-badge' : '' }, isDue(p, today) ? t('heute wiederholen') : statusText(p, today)),
@@ -130,10 +149,20 @@ function showLesson(main, ctx, lesson) {
   const today = toDateKey();
   const p = progressOf(ctx, lesson.id);
   const due = isDue(p, today);
+  // Liegt die Lektion weiter hinten im Pfad? Dann freundlich auf die empfohlene hinweisen.
+  const path = grammarPath(shownLessons(), ctx.data.lessonProgress ?? []);
+  const state = path.find((s) => s.lesson.id === lesson.id)?.state;
+  const recommended = path.find((s) => s.state === 'next')?.lesson;
   mount(
     main,
     h('a', { href: '#grammatik', class: 'link' }, t('← Alle Lektionen')),
     h('h1', {}, lesson.title),
+    state === 'later' && recommended
+      ? h('p', { class: 'note' },
+          t('Empfohlen ist zuerst:'), ' ',
+          h('a', { href: `#grammatik/${recommended.id}` }, recommended.title), '. ',
+          t('Du kannst diese Lektion aber trotzdem üben.'))
+      : null,
     h('p', { class: 'muted small' }, `${lesson.level} · ${statusText(p, today)}${p?.bestScore ? ` · ${t('bestes Ergebnis {n} %', { n: p.bestScore })}` : ''}`),
     h('section', { class: 'panel lesson' }, lesson.blocks.map((b) => renderBlock(b, ctx.data.settings))),
     h('section', { class: 'panel' },

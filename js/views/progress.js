@@ -7,6 +7,8 @@ import { activeDirections } from '../session.js';
 import { levelOverview, currentLevel, overallRatio, goalStatus, activityTotals, LEVELS } from '../progress.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { t, tn, locale } from '../i18n.js';
+import { grammarBadges } from '../grammar.js';
+import { badgeList } from './badges.js';
 
 // Abgerundet, damit nie "100 %" erscheint, bevor alles geschafft ist.
 // Unter 10 % mit einer Nachkommastelle, damit sich auch kleine Schritte zeigen.
@@ -91,6 +93,16 @@ export function render(main, ctx) {
         )
       ),
       h('p', { class: 'muted small' }, t('Jedes Niveau ist ein Sechstel des Weges. Neue Wörter eines Niveaus kommen, wenn 80 % der Wörter des Niveaus davor Phase 4 erreicht haben.'))
+    ),
+    h('section', { class: 'panel' },
+      h('h2', {}, t('Abzeichen')),
+      h('p', { class: 'muted small' }, t('Für Gekonntes, nicht für Fleiß unter Druck. Ein erreichtes Abzeichen bleibt.')),
+      h('h3', {}, t('Grammatik')),
+      badgeList(grammarBadges(GRAMMAR_LESSONS, data.lessonProgress ?? []).map((b) => ({
+        short: b.level,
+        title: t('Grammatik {level}', { level: b.level }),
+        ...b,
+      })))
     ),
     h('section', { class: 'panel' },
       h('h2', {}, t('Insgesamt')),

@@ -9,6 +9,7 @@
 import { parseCloze } from './session.js';
 import { checkAnswer } from './answer-check.js';
 import { introduce, review, isDue } from './srs.js';
+import { LEVELS } from './progress.js';
 
 export const PASS_RATIO = 0.8;
 export const REVIEW_SIZE = 5;
@@ -88,4 +89,52 @@ export function dueLessons(lessons, progressList, today) {
   return lessons
     .filter((l) => isDue(byId.get(l.id), today))
     .sort((a, b) => byId.get(a.id).due.localeCompare(byId.get(b.id).due) || a.order - b.order);
+}
+
+// ---------- Lernpfad und Abzeichen ----------
+// Eine Lektion ist "geschafft", sobald eine Runde mindestens 80 % richtig hatte (bestes Ergebnis).
+// Das beste Ergebnis sinkt nie, darum bleibt "geschafft" (und ein Abzeichen) für immer.
+// Gesperrt wird nichts: Der Pfad empfiehlt nur die nächste Lektion.
+
+export function lessonDone(progress) {
+  return (progress?.bestScore ?? 0) >= PASS_RATIO * 100;
+}
+
+// Niveaus in fester Reihenfolge A1 … C2, unbekannte ans Ende
+function levelRank(level) {
+  const i = LEVELS.indexOf(level);
+  return i === -1 ? LEVELS.length : i;
+}
+
+// Lektionen in Pfad-Reihenfolge (erst Niveau, dann order) mit Zustand:
+// 'done' = geschafft, 'next' = als Nächstes empfohlen (genau eine), 'later' = kommt danach
+export function grammarPath(lessons, progressList = []) {
+  const byId = new Map(progressList.map((p) => [p.lessonId, p]));
+  const ordered = [...lessons].sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.order - b.order);
+  let nextGiven = false;
+  return ordered.map((lesson) => {
+    let state = 'later';
+    if (lessonDone(byId.get(lesson.id))) state = 'done';
+    else if (!nextGiven) {
+      state = 'next';
+      nextGiven = true;
+    }
+    return { lesson, state };
+  });
+}
+
+// Die empfohlene nächste Lektion (oder null, wenn alles geschafft ist)
+export function nextLesson(lessons, progressList = []) {
+  return grammarPath(lessons, progressList).find((s) => s.state === 'next')?.lesson ?? null;
+}
+
+// Ein Abzeichen je Niveau: alle Lektionen des Niveaus geschafft
+export function grammarBadges(lessons, progressList = []) {
+  const path = grammarPath(lessons, progressList);
+  const levels = [...new Set(path.map((s) => s.lesson.level))];
+  return levels.map((level) => {
+    const steps = path.filter((s) => s.lesson.level === level);
+    const done = steps.filter((s) => s.state === 'done').length;
+    return { level, done, total: steps.length, earned: done === steps.length };
+  });
 }

@@ -10,6 +10,10 @@ import {
   applyLessonResult,
   countsForBox,
   dueLessons,
+  lessonDone,
+  grammarPath,
+  nextLesson,
+  grammarBadges,
 } from '../js/grammar.js';
 import { GRAMMAR_LESSONS } from '../data/grammar-es.js';
 import { addDays } from '../js/srs.js';
@@ -149,4 +153,45 @@ test('dueLessons: nur fällige, die ältesten zuerst', () => {
     { ...newLessonProgress(lessons[3].id), phase: 6, due: null, learned: true },
   ];
   assert.deepEqual(dueLessons(lessons, progress, TODAY).map((l) => l.id), [lessons[2].id, lessons[0].id]);
+});
+
+// ---------- Lernpfad und Abzeichen ----------
+
+const pathLessons = [
+  { id: 'b1', level: 'B1', order: 1 },
+  { id: 'a2', level: 'A1', order: 2 },
+  { id: 'a1', level: 'A1', order: 1 },
+];
+const done = (lessonId, bestScore = 80) => ({ lessonId, bestScore });
+
+test('lessonDone: ab 80 % bestem Ergebnis', () => {
+  assert.equal(lessonDone(null), false);
+  assert.equal(lessonDone({ bestScore: 79 }), false);
+  assert.equal(lessonDone({ bestScore: 80 }), true);
+});
+
+test('grammarPath: Reihenfolge nach Niveau und order, genau eine Empfehlung', () => {
+  const path = grammarPath(pathLessons, []);
+  assert.deepEqual(path.map((s) => s.lesson.id), ['a1', 'a2', 'b1']);
+  assert.deepEqual(path.map((s) => s.state), ['next', 'later', 'later']);
+});
+
+test('grammarPath: geschaffte Lektionen überspringen, auch wenn eine spätere zuerst geschafft wurde', () => {
+  const path = grammarPath(pathLessons, [done('a2'), done('a1', 50)]);
+  assert.deepEqual(path.map((s) => s.state), ['next', 'done', 'later']);
+  assert.equal(nextLesson(pathLessons, [done('a1'), done('a2')]).id, 'b1');
+  assert.equal(nextLesson(pathLessons, [done('a1'), done('a2'), done('b1')]), null);
+});
+
+test('grammarBadges: Abzeichen, wenn alle Lektionen eines Niveaus geschafft sind', () => {
+  const badges = grammarBadges(pathLessons, [done('a1'), done('a2', 100), done('b1', 60)]);
+  assert.deepEqual(badges, [
+    { level: 'A1', done: 2, total: 2, earned: true },
+    { level: 'B1', done: 0, total: 1, earned: false },
+  ]);
+});
+
+test('grammarBadges: ein Abzeichen bleibt, auch wenn die Lektion später wieder in Phase 1 fällt', () => {
+  const fellBack = { lessonId: 'b1', bestScore: 90, phase: 1, learned: false };
+  assert.equal(grammarBadges(pathLessons, [fellBack]).find((b) => b.level === 'B1').earned, true);
 });

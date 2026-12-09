@@ -17,7 +17,7 @@ import { checkAnswer, displayText, normalize } from '../answer-check.js';
 import { put, logAnswer } from '../db.js';
 import { speak, speechAvailable, stopSpeaking } from '../speech.js';
 import { ipaFor } from '../ipa.js';
-import { dueLessons } from '../grammar.js';
+import { dueLessons, nextLesson } from '../grammar.js';
 import { GRAMMAR_LESSONS } from '../../data/grammar-es.js';
 import { goalPanel } from './progress.js';
 import { t, tn, getLang } from '../i18n.js';
@@ -26,6 +26,16 @@ import { GRAMMAR_EN } from '../../data/grammar-en.js';
 import { STARTER_EN } from '../../data/starter-en.js';
 
 const MAX_RETRIES = 2; // so oft kommt eine falsch beantwortete Frage in derselben Runde wieder
+
+// Nichts zu wiederholen: die nächste empfohlene Lektion im Grammatik-Pfad zeigen
+function nextGrammarPanel(data) {
+  const lesson = nextLesson(GRAMMAR_LESSONS, data.lessonProgress ?? []);
+  if (!lesson) return null;
+  return h('section', { class: 'panel' },
+    h('h2', {}, t('Grammatik als Nächstes')),
+    h('a', { class: 'button secondary', href: `#grammatik/${lesson.id}` }, `${lesson.level} · ${localizeLesson(lesson, getLang(), { en: GRAMMAR_EN }).title}`)
+  );
+}
 
 export function render(main, ctx) {
   showOverview(main, ctx);
@@ -112,7 +122,7 @@ function showOverview(main, ctx) {
         ),
         h('p', { class: 'muted small' }, t('Je 5 kurze Aufgaben.'))
       )
-    : null;
+    : nextGrammarPanel(data);
 
   const both = data.settings.direction === 'both';
   const shownBase = getLang() === 'en' ? 'en' : 'de';
