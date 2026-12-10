@@ -1,5 +1,5 @@
 // Baut eine Grammatik-Lektion aus kurzer Schreibweise.
-// Wird von grammar-es.js (A1), grammar-es-a2.js und grammar-es-b1.js benutzt.
+// Wird von grammar-es*.js (Spanisch) und grammar-fr*.js (Französisch) benutzt.
 //
 // Aufbau einer Lektion:
 //   blocks     Erklärung: { type: 'text' | 'table' | 'examples' | 'tip', ... }
@@ -8,11 +8,11 @@
 //
 // IDs nie ändern, sonst geht der Lernstand verloren.
 
-export function makeLesson(level) {
+export function makeLesson(level, lang = 'es') {
   return (id, order, title, summary, blocks, exercises) => ({
     id,
     order,
-    lang: 'es',
+    lang,
     level,
     title,
     summary,

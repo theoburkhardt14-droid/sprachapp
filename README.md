@@ -115,6 +115,8 @@ Deine Lerndaten bleiben nur auf dem iPhone. Exportiere trotzdem ab und zu eine S
 | `data/starter-es.js`, `starter-es-a2.js`, `-b1.js`, `-b2.js`, `starter-es-a1-2.js` … `starter-es-b2-3.js` | selbst geschriebener Wortschatz (je 500 Wörter für A1 bis B2, jedes mit eigenem Beispielsatz; 9 Themen) |
 | `data/starter-fr.js`, `starter-fr-a1-1.js` … `-a2-4.js` | selbst geschriebener französischer Wortschatz (je 500 Wörter für A1 und A2, Deutsch und Englisch in einer Zeile; 9 Themen) |
 | `js/languages.js`, `data/topics.js` | Lernsprachen (Startliste, Grammatik, Stimme) und gemeinsame Themen |
-| `data/grammar-es.js`, `grammar-es-a2.js`, `-b1.js`, `-b2.js`, `grammar-lesson.js` | selbst geschriebene Grammatik (je 8 Lektionen für A1 bis B2) |
+| `data/grammar-es.js`, `grammar-es-a2.js`, `-b1.js`, `-b2.js`, `grammar-lesson.js` | selbst geschriebene Grammatik Spanisch (je 8 Lektionen für A1 bis B2) |
+| `data/grammar-fr.js`, `grammar-fr-a2.js` | selbst geschriebene Grammatik Französisch (je 8 Lektionen für A1 und A2) |
+| `data/grammar-en*.js` | englische Fassung der Grammatik (Spanisch und Französisch, nach Lektions-ID) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline-Modus und App-Icon |
 | `tests/` | automatische Tests |

@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { localizeCard, localizeLesson } from '../js/localize.js';
 import { GRAMMAR_EN } from '../data/grammar-en.js';
-import { GRAMMAR_LESSONS } from '../data/grammar-es.js';
+import { GRAMMAR_LESSONS as ES_GRAMMAR } from '../data/grammar-es.js';
+import { GRAMMAR_LESSONS as FR_GRAMMAR } from '../data/grammar-fr.js';
+
+const GRAMMAR_LESSONS = [...ES_GRAMMAR, ...FR_GRAMMAR];
 import { STARTER_EN, STARTER_EN_ROWS } from '../data/starter-en.js';
 import { STARTER_CARDS } from '../data/starter-es.js';
 import { STARTER_CARDS as FR_CARDS } from '../data/starter-fr.js';
@@ -107,7 +110,7 @@ test('jede Grammatik-Lektion hat eine englische Fassung mit gleichem Aufbau', ()
         assert.deepEqual(enBlock.rows.map((r) => r.length), block.rows.map((r) => r.length), `${lesson.id}: Tabellenzeilen`);
       }
       if (block.type === 'examples') {
-        // Die spanischen Beispielsätze bleiben genau gleich
+        // Die Beispielsätze in der Lernsprache bleiben genau gleich
         assert.deepEqual(enBlock.items.map(([es]) => es), block.items.map(([es]) => es), `${lesson.id}: Beispiele`);
       }
     });

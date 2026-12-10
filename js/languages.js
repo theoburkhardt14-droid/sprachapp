@@ -10,6 +10,7 @@
 import { STARTER_DECK as ES_DECK, STARTER_VERSION as ES_VERSION, starterCardsSince as esCardsSince } from '../data/starter-es.js';
 import { GRAMMAR_LESSONS as ES_GRAMMAR } from '../data/grammar-es.js';
 import { STARTER_DECK as FR_DECK, STARTER_VERSION as FR_VERSION, starterCardsSince as frCardsSince } from '../data/starter-fr.js';
+import { GRAMMAR_LESSONS as FR_GRAMMAR } from '../data/grammar-fr.js';
 
 export const TARGET_LANGS = [
   {
@@ -38,7 +39,7 @@ export const TARGET_LANGS = [
     deck: FR_DECK,
     version: FR_VERSION,
     cardsSince: frCardsSince,
-    grammar: [], // Grammatik folgt in Etappe F4
+    grammar: FR_GRAMMAR,
     articles: /^(le|la|les) |^l['’]/,
     // Französisch: eine Stimme (Frankreich), keine Lautschrift
     variants: false,
