@@ -16,12 +16,15 @@ test('Französisch: eindeutige IDs, jede Karte vollständig', () => {
   }
 });
 
-test('Französisch: 500 Wörter auf A1, jedes Thema mit mindestens 20', () => {
+test('Französisch: 500 Wörter je Niveau (A1, A2), jedes Thema mit mindestens 20', () => {
   assert.equal(STARTER_CARDS.filter((c) => c.level === 'A1').length, 500);
+  assert.equal(STARTER_CARDS.filter((c) => c.level === 'A2').length, 500);
   const topicIds = new Set(TOPICS.map((t) => t.id));
   for (const c of STARTER_CARDS) assert.ok(topicIds.has(c.topics[0]), `unbekanntes Thema: ${c.id}`);
   for (const topic of TOPICS) {
-    assert.ok(STARTER_CARDS.filter((c) => c.topics[0] === topic.id && c.level === 'A1').length >= 20, topic.id);
+    for (const level of ['A1', 'A2']) {
+      assert.ok(STARTER_CARDS.filter((c) => c.topics[0] === topic.id && c.level === level).length >= 20, `${level} ${topic.id}`);
+    }
   }
 });
 
@@ -29,6 +32,14 @@ test('Französisch: IDs fortlaufend, Versionen für Nachrüstung', () => {
   assert.equal(STARTER_CARDS[0].id, 'fr-start-001');
   assert.equal(STARTER_CARDS[0].term, 'bonjour');
   assert.equal(STARTER_CARDS[499].id, 'fr-start-500');
+  assert.equal(STARTER_CARDS[499].level, 'A1');
+  assert.equal(STARTER_CARDS[500].id, 'fr-start-501');
+  assert.equal(STARTER_CARDS[500].level, 'A2');
+  assert.equal(STARTER_CARDS[500].term, '(le) grand-père');
+  assert.equal(STARTER_CARDS[999].id, 'fr-start-1000');
+  // Wer Version 1 hat, bekommt genau die 500 A2-Wörter nachgerüstet
+  assert.equal(starterCardsSince(1).length, 500);
+  assert.ok(starterCardsSince(1).every((c) => c.level === 'A2'));
   assert.equal(starterCardsSince(0).length, STARTER_CARDS.length);
   assert.equal(starterCardsSince(STARTER_VERSION).length, 0);
 });

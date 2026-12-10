@@ -1,5 +1,5 @@
 // Startwortschatz Französisch, selbst geschrieben für diese App.
-// A1 steht in starter-fr-a1-1.js bis -4.js (je Thema).
+// A1 steht in starter-fr-a1-1.js bis -4.js, A2 in starter-fr-a2-1.js bis -4.js (je Thema).
 //
 // Schreibweise einer Zeile:
 //   [Thema, Französisch, 'Deutsch|…', Beispielsatz mit {{Lücke}}, Beispiel Deutsch,
@@ -18,8 +18,12 @@ import { FR_A1_1 } from './starter-fr-a1-1.js';
 import { FR_A1_2 } from './starter-fr-a1-2.js';
 import { FR_A1_3 } from './starter-fr-a1-3.js';
 import { FR_A1_4 } from './starter-fr-a1-4.js';
+import { FR_A2_1 } from './starter-fr-a2-1.js';
+import { FR_A2_2 } from './starter-fr-a2-2.js';
+import { FR_A2_3 } from './starter-fr-a2-3.js';
+import { FR_A2_4 } from './starter-fr-a2-4.js';
 
-export const STARTER_VERSION = 1;
+export const STARTER_VERSION = 2;
 
 export const STARTER_DECK = {
   id: 'fr-start',
@@ -31,7 +35,7 @@ export const STARTER_DECK = {
   topics: TOPICS.map((t) => t.id),
 };
 
-const CREATED = { 1: '2026-12-09' };
+const CREATED = { 1: '2026-12-09', 2: '2026-12-10' };
 
 const id = (n) => `fr-start-${String(n).padStart(3, '0')}`;
 
@@ -39,6 +43,8 @@ const id = (n) => `fr-start-${String(n).padStart(3, '0')}`;
 const BLOCKS = [
   // Version 1: 500 A1-Wörter (IDs 001–500)
   { rows: [...FR_A1_1, ...FR_A1_2, ...FR_A1_3, ...FR_A1_4], version: 1, level: 'A1' },
+  // Version 2: 500 A2-Wörter (IDs 501–1000)
+  { rows: [...FR_A2_1, ...FR_A2_2, ...FR_A2_3, ...FR_A2_4], version: 2, level: 'A2' },
 ];
 
 const ALL_ROWS = [];
